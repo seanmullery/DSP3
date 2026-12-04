@@ -488,7 +488,7 @@ function draw2(){
   if(window.CAPG){const nz=[...showRe.filter(q=>Math.abs(F.re[q])>1e-9).map(q=>`Re X[${q}] = ${f3(clean(F.re[q]))}`),...showIm.filter(q=>Math.abs(F.im[q])>1e-9).map(q=>`Im X[${q}] = ${f3(clean(F.im[q]))}`)];
     window.CAPG.c2s({a11yText:`${showRe.length+showIm.length} of ${2*(H+1)} values filled in. ${!(showRe.length+showIm.length)?'':nz.length?'Non-zero so far: '+nz.join(', ')+'.':'All zero so far.'}`})}
   const edge=S.cType==='c'&&(k===0||k===H),div=edge?N:H,amp=sum/div;
-  $('#s2').innerHTML=stat('Σ product (the correlation)',f3(sum),Math.abs(sum)<1e-9?'':'ok')+stat(S.cType==='c'?`Re X[${k}] = Σ`:`Im X[${k}] = −Σ`,f3(S.cType==='c'?sum:clean(-sum)))+stat(`Amplitude: Σ ÷ ${edge?'N':'N/2'}`,f3(amp))+
+  $('#s2').innerHTML=stat('Σ product (the correlation)',f3(sum),Math.abs(sum)<1e-9?'':'ok')+stat(S.cType==='c'?`Re X[${k}] = Σ`:`Im X[${k}] = −Σ`,f3(S.cType==='c'?sum:clean(-sum)))+stat(`Amplitude: Σ divided by ${edge?'N':'N/2'}`,f3(amp))+
     stat('Spectrum filled',`${S.seen.size} <small>of ${2*(H+1)}</small>`);
   let t;
   if(S.cSig==='basis'){const same=S.cJType===S.cType&&Math.min(S.cJ,H)===k;const trivial=S.cType==='s'&&(k===0||k===H);
@@ -629,7 +629,7 @@ function draw5(){
   plot($('#c5c'),{x0:0,x1:72,y0:0,y1:Math.max(...corr,a*2)*1.12,xl:'N',xticks:Ns,
     series:[{kind:'stem',xs:Ns,ys:corr,color:TK.prod,w:2,r:4},{kind:'xy',xs:Ns,ys:ampN,color:TK.cos,w:2},{kind:'stem',xs:Ns,ys:ampN,color:TK.cos,stem:false,r:4.5},
       {kind:'pts',pts:[[N,sum]],color:TK.hi,r:9,ring:true,w:2.5}]});
-  $('#s5').innerHTML=stat('Correlation Σ x·basis',f3(sum),'ok')+stat('Average product',f3(avg))+stat(`÷ ${edge?'N':'N/2'} = ${div}`,f3(amp)+' <small>= amplitude a</small>')+stat('Band width',zero?'—':(edge?'1':'2')+'/'+N);
+  $('#s5').innerHTML=stat('Correlation Σ x·basis',f3(sum),'ok')+stat('Average product',f3(avg))+stat(`Divide by ${edge?'N':'N/2'} = ${div}`,f3(amp)+' <small>= amplitude a</small>')+stat('Band width',zero?'—':(edge?'1':'2')+'/'+N);
   let tx;
   if(zero)tx=`s<sub>${k}</sub> is zero at every sample, so there is nothing to measure here. Pick a cosine for k = ${k}.`;
   else if(edge)tx=`<b>The special cases.</b> ${k===0?'The k = 0 cosine is 1':'The k = N/2 cosine alternates +1, −1'} at every sample, so every product is a² = ${f3(a*a)} and the sum is a·N = ${f3(sum)}, not a·N/2. In the density picture this band is only half as wide (1/N), so the same area needs twice the height. That is why Re X̄[0] and Re X̄[N/2] divide by N (slide 44).`;
@@ -720,7 +720,7 @@ function draw6(){
     const binIdx=m=>((m%N)+N)%N;
     const xOf=pos=>ml+(pos+0.5)*pw/N;   // pos = position index 0..N-1
     const posOfM=m=>bins.indexOf(m);
-    if(window.CAPG)window.CAPG.c6s({a11yText:`Complex DFT, ${N} bins: `+(()=>{const nz=bins.filter(m=>{const b=binIdx(m);return Math.abs(cr[b])>1e-9||Math.abs(ci[b])>1e-9});return nz.length?'non-zero bins '+nz.map(m=>{const b=binIdx(m),re=cr[b],im=ci[b];return `${String(m).replace('-','−')}: ${f3(re)} ${im<0?'−':'+'} j${f3(Math.abs(im))}`}).join('; ')+'; all others 0.':'every bin is 0.'})()});
+    if(window.CAPG)window.CAPG.c6s({a11yText:`Complex DFT, ${N} bins: `+(()=>{const nz=bins.filter(m=>{const b=binIdx(m);return Math.abs(cr[b])>1e-9||Math.abs(ci[b])>1e-9});return nz.length?'non-zero bins '+nz.map(m=>{const b=binIdx(m),re=cr[b],im=ci[b];return `${String(m).replace('-','−')}: ${f3(re)} ${im<0?'−':'+'} j${f3(Math.abs(im))}`}).join('; ')+'; all others 0.':'every bin is 0.'})()+' '+(()=>{const bar=share?'X̄':'X',nz=[];for(let k=0;k<=H;k++){if(Math.abs(rr[k])>1e-9)nz.push(`Re ${bar}[${k}] = ${f3(rr[k])}`);if(Math.abs(ri[k])>1e-9)nz.push(`Im ${bar}[${k}] = ${f3(ri[k])}`)}return (share?'Real DFT amplitudes: ':'Real DFT: ')+(nz.length?nz.join('; ')+'; all others 0.':'every value is 0.')})()});
     let vmax=1e-9;for(let k=0;k<=H;k++)vmax=Math.max(vmax,Math.abs(rr[k]),Math.abs(ri[k]));for(let b=0;b<N;b++)vmax=Math.max(vmax,Math.abs(cr[b]),Math.abs(ci[b]));
     const sc=niceStep(vmax/2),ym=Math.ceil(vmax/sc-1e-9)*sc*1.08;
     const top=[24,h*0.40],bot=[h*0.58,h-40];
