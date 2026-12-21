@@ -1,152 +1,780 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>
+:root {
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+html {
+  scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+body {
+  margin: 0;
+  padding: 0;
+  font:
+    14px -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
+  background: #fff;
+  color: #000;
+}
+img {
+  max-width: 100%;
+}
+[hidden]:not([hidden="until-found" i]) {
+  display: none !important;
+}
+</style><style>
+/* Home button: back to the list of labs (index.html in the same folder) */
+.home-btn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.home-btn:hover {
+  border-color: var(--ink);
+}
+.home-btn:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+/* the subtitle always goes on its own line, so the button sits at the top right on every page */
+.home-btn ~ .sub {
+  flex-basis: 100%;
+}
+body.big .home-btn {
+  font-size: 1.15em;
+}
+</style>
+</head><body>
 <title>Convolution Machine</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 /* Layout: a lab-bench tool. One wide signal stage (x[n], the machine, y[n] stacked on a shared index axis) beside a live arithmetic readout; controls sit above, signal editing below. */
-:root{
-  --bg:#F3F5FA; --panel:#FFFFFF; --ink:#101733; --muted:#56607F; --line:#D6DCEA; --grid:#E7EBF4;
-  --navy:#001A79; --orange:#E2620A; --orange-soft:rgba(255,121,30,.14); --teal:#00857C; --teal-soft:rgba(0,133,124,.14);
-  --ghost:#AEB8D2; --good:#0F7B4B; --bad:#B4331C; --edge:rgba(255,121,30,.07); --chip:#E9EDF7;
-  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
-  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+:root {
+  --bg: #F3F5FA;
+  --panel: #FFFFFF;
+  --ink: #101733;
+  --muted: #56607F;
+  --line: #D6DCEA;
+  --grid: #E7EBF4;
+  --navy: #001A79;
+  --orange: #E2620A;
+  --orange-soft: rgba(255, 121, 30, 0.14);
+  --teal: #00857C;
+  --teal-soft: rgba(0, 133, 124, 0.14);
+  --ghost: #AEB8D2;
+  --good: #0F7B4B;
+  --bad: #B4331C;
+  --edge: rgba(255, 121, 30, 0.07);
+  --chip: #E9EDF7;
+  --f-display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0A0F22; --panel:#121935; --ink:#E6EAF6; --muted:#9AA4C4; --line:#28325C; --grid:#1B2346;
-  --navy:#93A6FF; --orange:#FF8A3D; --orange-soft:rgba(255,138,61,.17); --teal:#4FC7BC; --teal-soft:rgba(79,199,188,.17);
-  --ghost:#46527F; --good:#5AD08F; --bad:#FF7A62; --edge:rgba(255,138,61,.08); --chip:#1C2547; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0A0F22; --panel:#121935; --ink:#E6EAF6; --muted:#9AA4C4; --line:#28325C; --grid:#1B2346;
-  --navy:#93A6FF; --orange:#FF8A3D; --orange-soft:rgba(255,138,61,.17); --teal:#4FC7BC; --teal-soft:rgba(79,199,188,.17);
-  --ghost:#46527F; --good:#5AD08F; --bad:#FF7A62; --edge:rgba(255,138,61,.08); --chip:#1C2547; color-scheme:dark}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0A0F22;
+    --panel: #121935;
+    --ink: #E6EAF6;
+    --muted: #9AA4C4;
+    --line: #28325C;
+    --grid: #1B2346;
+    --navy: #93A6FF;
+    --orange: #FF8A3D;
+    --orange-soft: rgba(255, 138, 61, 0.17);
+    --teal: #4FC7BC;
+    --teal-soft: rgba(79, 199, 188, 0.17);
+    --ghost: #46527F;
+    --good: #5AD08F;
+    --bad: #FF7A62;
+    --edge: rgba(255, 138, 61, 0.08);
+    --chip: #1C2547;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0A0F22;
+  --panel: #121935;
+  --ink: #E6EAF6;
+  --muted: #9AA4C4;
+  --line: #28325C;
+  --grid: #1B2346;
+  --navy: #93A6FF;
+  --orange: #FF8A3D;
+  --orange-soft: rgba(255, 138, 61, 0.17);
+  --teal: #4FC7BC;
+  --teal-soft: rgba(79, 199, 188, 0.17);
+  --ghost: #46527F;
+  --good: #5AD08F;
+  --bad: #FF7A62;
+  --edge: rgba(255, 138, 61, 0.08);
+  --chip: #1C2547;
+  color-scheme: dark;
+}
 
-*{box-sizing:border-box}
-body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;margin:0}
-.wrap{max-width:1320px;margin:0 auto;padding-inline:16px;padding-block:18px 32px;display:flex;flex-direction:column;gap:14px}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px}
-.brand{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;min-width:0}
-.logo{height:72px;width:auto;display:block}
-.logo-dark{display:none}
-.titles{display:flex;flex-direction:column;gap:2px;min-width:0}
-.author{font-family:var(--f-display);font-weight:600;font-size:1rem;color:var(--ink)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .logo-light{display:none}:root:not([data-theme="light"]) .logo-dark{display:block}}
-:root[data-theme="dark"] .logo-light{display:none}:root[data-theme="dark"] .logo-dark{display:block}
-@media (max-width:560px){.logo{height:56px}}
-h1{font-family:var(--f-display);font-weight:800;font-size:clamp(1.6rem,3.2vw,2.3rem);letter-spacing:-.01em;margin:0;color:var(--navy);text-wrap:balance}
-h1 span{color:var(--orange)}
-.sub{color:var(--muted);font-size:.95rem}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
-.toolbar{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end}
-.field{display:flex;flex-direction:column;gap:4px;min-width:0}
-.lbl{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700}
-select,input[type=text],textarea{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:7px 9px}
-select{min-width:240px;max-width:100%}
-textarea{font-family:var(--f-mono);font-size:.85rem;width:100%;min-height:64px;resize:vertical}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--chip)}
-.seg button{font:inherit;font-size:.9rem;border:0;background:transparent;color:var(--ink);padding:7px 13px;cursor:pointer}
-.seg button[aria-pressed="true"]{background:var(--navy);color:var(--panel);font-weight:700}
-.note{flex:1 1 280px;color:var(--muted);font-size:.9rem;min-width:0;align-self:center}
-.note b{color:var(--ink)}
+* {
+  box-sizing: border-box;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 15px;
+  line-height: 1.45;
+  margin: 0;
+}
+.wrap {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding-inline: 16px;
+  padding-block: 18px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px 22px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.logo {
+  height: 72px;
+  width: auto;
+  display: block;
+}
+.logo-dark {
+  display: none;
+}
+.titles {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.author {
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 1rem;
+  color: var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .logo-light {
+    display: none;
+  }
+  :root:not([data-theme="light"]) .logo-dark {
+    display: block;
+  }
+}
+:root[data-theme="dark"] .logo-light {
+  display: none;
+}
+:root[data-theme="dark"] .logo-dark {
+  display: block;
+}
+@media (max-width: 560px) {
+  .logo {
+    height: 56px;
+  }
+}
+h1 {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: clamp(1.6rem, 3.2vw, 2.3rem);
+  letter-spacing: -0.01em;
+  margin: 0;
+  color: var(--navy);
+  text-wrap: balance;
+}
+h1 span {
+  color: var(--orange);
+}
+.sub {
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 22px;
+  align-items: flex-end;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.lbl {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  font-weight: 700;
+}
+select,
+input[type="text"],
+textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 7px 9px;
+}
+select {
+  min-width: 240px;
+  max-width: 100%;
+}
+textarea {
+  font-family: var(--f-mono);
+  font-size: 0.85rem;
+  width: 100%;
+  min-height: 64px;
+  resize: vertical;
+}
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--chip);
+}
+.seg button {
+  font: inherit;
+  font-size: 0.9rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  padding: 7px 13px;
+  cursor: pointer;
+}
+.seg button[aria-pressed="true"] {
+  background: var(--navy);
+  color: var(--panel);
+  font-weight: 700;
+}
+.note {
+  flex: 1 1 280px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  min-width: 0;
+  align-self: center;
+}
+.note b {
+  color: var(--ink);
+}
 
-.main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
-@media (max-width:1000px){.main{grid-template-columns:minmax(0,1fr)}}
-.transport{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:8px}
-.btn{font:inherit;font-size:.9rem;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:7px;padding:6px 10px;cursor:pointer;min-height:34px}
-.btn:hover{border-color:var(--navy)}
-.btn.primary{background:var(--navy);border-color:var(--navy);color:var(--panel);font-weight:700}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.btn svg{width:14px;height:14px;fill:currentColor}
-input[type=range]{flex:1 1 160px;accent-color:var(--orange);min-width:120px}
-.status{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);width:100%}
-.status b{color:var(--ink);font-weight:600}
-.stage-wrap{overflow-x:auto;border-radius:8px}
-#stage{display:block;width:100%;min-width:660px;height:auto;user-select:none;-webkit-user-select:none}
-.opts{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:8px;font-size:.9rem}
-.opts label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
-.opts input{accent-color:var(--orange);width:16px;height:16px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.82rem;color:var(--muted);margin-top:6px}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 1000px) {
+  .main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 8px;
+}
+.btn {
+  font: inherit;
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  background: var(--chip);
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 6px 10px;
+  cursor: pointer;
+  min-height: 34px;
+}
+.btn:hover {
+  border-color: var(--navy);
+}
+.btn.primary {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--panel);
+  font-weight: 700;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+}
+input[type="range"] {
+  flex: 1 1 160px;
+  accent-color: var(--orange);
+  min-width: 120px;
+}
+.status {
+  font-family: var(--f-mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+  width: 100%;
+}
+.status b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.stage-wrap {
+  overflow-x: auto;
+  border-radius: 8px;
+}
+#stage {
+  display: block;
+  width: 100%;
+  min-width: 660px;
+  height: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin-top: 8px;
+  font-size: 0.9rem;
+}
+.opts label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.opts input {
+  accent-color: var(--orange);
+  width: 16px;
+  height: 16px;
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-top: 6px;
+}
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+  vertical-align: -1px;
+}
 
 /* readout */
-.ro h2{font-family:var(--f-display);font-size:1.05rem;margin:0 0 4px;color:var(--navy)}
-.eq{font-family:var(--f-mono);font-size:.9rem;background:var(--chip);border-radius:6px;padding:6px 8px;margin:6px 0 8px;overflow-wrap:anywhere}
-.tbl-wrap{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:7px}
-table{border-collapse:collapse;width:100%;font-family:var(--f-mono);font-size:.82rem;font-variant-numeric:tabular-nums}
-th{position:sticky;top:0;background:var(--panel);text-align:right;font-weight:600;color:var(--muted);padding:5px 8px;border-bottom:1px solid var(--line)}
-td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--grid);white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-tr.pad td{color:var(--ghost)}
-tr.hot td{background:var(--orange-soft)}
-.total{font-family:var(--f-mono);font-size:1.15rem;margin-top:10px;padding:8px 10px;border-left:4px solid var(--teal);background:var(--teal-soft);border-radius:0 6px 6px 0}
-.total b{color:var(--teal)}
-.expl{font-size:.88rem;color:var(--muted);margin:8px 0 0}
-.quiz{margin-top:10px;display:flex;flex-direction:column;gap:8px}
-.quiz .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.quiz input{width:120px;font-family:var(--f-mono)}
-.msg{font-size:.92rem;font-weight:700}
-.msg.good{color:var(--good)} .msg.bad{color:var(--bad)}
-.score{font-family:var(--f-mono);font-size:.85rem;color:var(--muted)}
+.ro h2 {
+  font-family: var(--f-display);
+  font-size: 1.05rem;
+  margin: 0 0 4px;
+  color: var(--navy);
+}
+.eq {
+  font-family: var(--f-mono);
+  font-size: 0.9rem;
+  background: var(--chip);
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin: 6px 0 8px;
+  overflow-wrap: anywhere;
+}
+.tbl-wrap {
+  max-height: 340px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-family: var(--f-mono);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  text-align: right;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--line);
+}
+td {
+  text-align: right;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--grid);
+  white-space: nowrap;
+}
+th:first-child,
+td:first-child {
+  text-align: left;
+}
+tr.pad td {
+  color: var(--ghost);
+}
+tr.hot td {
+  background: var(--orange-soft);
+}
+.total {
+  font-family: var(--f-mono);
+  font-size: 1.15rem;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-left: 4px solid var(--teal);
+  background: var(--teal-soft);
+  border-radius: 0 6px 6px 0;
+}
+.total b {
+  color: var(--teal);
+}
+.expl {
+  font-size: 0.88rem;
+  color: var(--muted);
+  margin: 8px 0 0;
+}
+.quiz {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.quiz .row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.quiz input {
+  width: 120px;
+  font-family: var(--f-mono);
+}
+.msg {
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.msg.good {
+  color: var(--good);
+}
+.msg.bad {
+  color: var(--bad);
+}
+.score {
+  font-family: var(--f-mono);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
 
 /* editor */
-.edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 330px;gap:14px;align-items:start}
-@media (max-width:1000px){.edit{grid-template-columns:minmax(0,1fr)}}
-.edit h3{font-family:var(--f-display);font-size:1rem;margin:0 0 6px;color:var(--navy)}
-#hed{width:100%;height:auto;display:block;touch-action:none;border:1px solid var(--line);border-radius:7px;background:var(--panel)}
-.hint{font-size:.82rem;color:var(--muted);margin:6px 0 0}
-.err{color:var(--bad);font-size:.85rem;min-height:1.2em}
-footer{color:var(--muted);font-size:.8rem}
-:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 330px;
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 1000px) {
+  .edit {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.edit h3 {
+  font-family: var(--f-display);
+  font-size: 1rem;
+  margin: 0 0 6px;
+  color: var(--navy);
+}
+#hed {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: none;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--panel);
+}
+.hint {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin: 6px 0 0;
+}
+.err {
+  color: var(--bad);
+  font-size: 0.85rem;
+  min-height: 1.2em;
+}
+footer {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+:focus-visible {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
 
 /* svg */
-svg text{font-family:var(--f-mono);fill:var(--muted)}
-.g-grid{stroke:var(--grid);stroke-width:1}
-.g-zero{stroke:var(--muted);stroke-width:1;opacity:.7}
-.rowlab{font-family:var(--f-mono);font-size:17px;font-weight:600;fill:var(--ink)}
-.rowsub{font-size:11px;fill:var(--muted)}
-.tick{font-size:11px}
-.idx{font-size:11px}
-.idx.neg{fill:var(--ghost)}
-.xs line{stroke:var(--navy);stroke-width:1.6}.xs circle{fill:var(--navy)}
-.ks line{stroke:var(--orange);stroke-width:2}.ks circle{fill:var(--orange)}
-.ys line{stroke:var(--teal);stroke-width:1.6}.ys circle{fill:var(--teal)}
-.pad{fill:none;stroke:var(--ghost);stroke-width:1.4}
-.ghost{fill:none;stroke:var(--ghost);stroke-width:1.2;stroke-dasharray:2 2}
-.ghost-dot{fill:var(--ghost)}
-.ring{fill:none;stroke:var(--orange);stroke-width:2.2}
-.band{fill:var(--orange-soft)}
-.edgeband{fill:var(--edge)}
-.edgetxt{font-size:10px;fill:var(--orange);opacity:.85}
-.box{fill:none;stroke:var(--ink);stroke-width:1.3;stroke-dasharray:6 4}
-.boxfill{fill:var(--panel);opacity:.55}
-.flow{stroke:var(--muted);stroke-width:1.1;fill:none}
-.flow-pad{stroke:var(--ghost);stroke-width:1;stroke-dasharray:3 3;fill:none}
-.head{fill:var(--muted)}
-.mult{fill:var(--panel);stroke:var(--ink);stroke-width:1.2}
-.multx{stroke:var(--ink);stroke-width:1.2}
-.sum{fill:var(--panel);stroke:var(--ink);stroke-width:1.4}
-.sumtxt{font-size:13px;font-weight:600;fill:var(--ink)}
-.out{stroke:var(--orange);stroke-width:2;fill:none}
-.outhead{fill:var(--orange)}
-.qmark{font-size:16px;font-weight:700;fill:var(--orange)}
-.drag{cursor:ns-resize}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+svg text {
+  font-family: var(--f-mono);
+  fill: var(--muted);
+}
+.g-grid {
+  stroke: var(--grid);
+  stroke-width: 1;
+}
+.g-zero {
+  stroke: var(--muted);
+  stroke-width: 1;
+  opacity: 0.7;
+}
+.rowlab {
+  font-family: var(--f-mono);
+  font-size: 17px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+.rowsub {
+  font-size: 11px;
+  fill: var(--muted);
+}
+.tick {
+  font-size: 11px;
+}
+.idx {
+  font-size: 11px;
+}
+.idx.neg {
+  fill: var(--ghost);
+}
+.xs line {
+  stroke: var(--navy);
+  stroke-width: 1.6;
+}
+.xs circle {
+  fill: var(--navy);
+}
+.ks line {
+  stroke: var(--orange);
+  stroke-width: 2;
+}
+.ks circle {
+  fill: var(--orange);
+}
+.ys line {
+  stroke: var(--teal);
+  stroke-width: 1.6;
+}
+.ys circle {
+  fill: var(--teal);
+}
+.pad {
+  fill: none;
+  stroke: var(--ghost);
+  stroke-width: 1.4;
+}
+.ghost {
+  fill: none;
+  stroke: var(--ghost);
+  stroke-width: 1.2;
+  stroke-dasharray: 2 2;
+}
+.ghost-dot {
+  fill: var(--ghost);
+}
+.ring {
+  fill: none;
+  stroke: var(--orange);
+  stroke-width: 2.2;
+}
+.band {
+  fill: var(--orange-soft);
+}
+.edgeband {
+  fill: var(--edge);
+}
+.edgetxt {
+  font-size: 10px;
+  fill: var(--orange);
+  opacity: 0.85;
+}
+.box {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.3;
+  stroke-dasharray: 6 4;
+}
+.boxfill {
+  fill: var(--panel);
+  opacity: 0.55;
+}
+.flow {
+  stroke: var(--muted);
+  stroke-width: 1.1;
+  fill: none;
+}
+.flow-pad {
+  stroke: var(--ghost);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  fill: none;
+}
+.head {
+  fill: var(--muted);
+}
+.mult {
+  fill: var(--panel);
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.multx {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.sum {
+  fill: var(--panel);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+.sumtxt {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+.out {
+  stroke: var(--orange);
+  stroke-width: 2;
+  fill: none;
+}
+.outhead {
+  fill: var(--orange);
+}
+.qmark {
+  font-size: 16px;
+  font-weight: 700;
+  fill: var(--orange);
+}
+.drag {
+  cursor: ns-resize;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
 </style>
-<style id="a11yCss">/* accessibility layer */
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.a11ytw{margin-top:8px;overflow-x:auto}
-table.a11yt{border-collapse:collapse;min-width:min(100%,30em);font-family:var(--f-mono,monospace);font-size:.85rem;font-variant-numeric:tabular-nums}
-table.a11yt caption{caption-side:top;text-align:left;font-size:.8rem;color:var(--muted);padding-bottom:4px}
-table.a11yt th,table.a11yt td{padding:3px 12px 3px 0;text-align:left;border-bottom:1px solid var(--grid,var(--line))}
-table.a11yt th{font-weight:700;color:var(--ink)}
-canvas:focus-visible{outline:3px solid var(--accent,var(--title2,#E2620A));outline-offset:2px}
-button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent,var(--title2,#E2620A));outline-offset:2px}
+<style id="a11yCss">
+/* SHARED: this block is the same in every DSP lab page. Change it in all of them, or none. */
+/* accessibility layer */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.a11ytw {
+  margin-top: 8px;
+  overflow-x: auto;
+}
+table.a11yt {
+  border-collapse: collapse;
+  min-width: min(100%, 30em);
+  font-family: var(--f-mono, monospace);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+table.a11yt caption {
+  caption-side: top;
+  text-align: left;
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding-bottom: 4px;
+}
+table.a11yt th,
+table.a11yt td {
+  padding: 3px 12px 3px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--grid, var(--line));
+}
+table.a11yt th {
+  font-weight: 700;
+  color: var(--ink);
+}
+canvas:focus-visible {
+  outline: 3px solid var(--accent, var(--title2, #E2620A));
+  outline-offset: 2px;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent, var(--title2, #E2620A));
+  outline-offset: 2px;
+}
 /* projector mode: the whole page, not only the plots */
-html:has(body.big){font-size:20px}
-body.big{font-size:19px}
-@media (min-width:901px){body.big .view{grid-template-columns:340px minmax(0,1fr)}}
-@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+html:has(body.big) {
+  font-size: 20px;
+}
+body.big {
+  font-size: 19px;
+}
+@media (min-width: 901px) {
+  body.big .view {
+    grid-template-columns: 340px minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
 </style>
 
 
@@ -177,6 +805,7 @@ body.big{font-size:19px}
         <div class="author">Dr. Seán Mullery</div>
       </div>
     </div>
+    <a class="home-btn" href="index.html" aria-label="Home: all DSP labs"><span aria-hidden="true">⌂</span> Home</a>
     <div class="sub">Digital Signal Processing · Lecture 4: Convolution. Machine layout after Steven W. Smith, <i>The Scientist and Engineer's Guide to DSP</i>, ch. 6–7.</div>
   </header>
 
@@ -259,584 +888,1960 @@ body.big{font-size:19px}
   <footer>Dr. Seán Mullery · Atlantic Technological University. Keyboard: ← → step, Space play/pause, Home to start. Works offline once downloaded; open the file in any modern browser.</footer>
 </div>
 
-<script id="a11yEarly">/* accessibility: catch every plot's data as it is drawn, so it can be described in words and tables */
-window.__CAP=window.__CAP||{};
-if(!window.CAPG)window.CAPG=new Proxy({},{get:(t,id)=>(o)=>{window.__CAP[id]=o;if(window.__CAPDONE)window.__CAPDONE(id)}});
+<script id="a11yEarly">
+/* SHARED: this block is the same in every DSP lab page. Change it in all of them, or none. */
+/* accessibility: catch every plot's data as it is drawn, so it can be described in words and tables */
+window.__CAP = window.__CAP || {};
+if (!window.CAPG)
+  window.CAPG = new Proxy(
+    {},
+    {
+      get: (t, id) => (o) => {
+        window.__CAP[id] = o;
+        if (window.__CAPDONE) window.__CAPDONE(id);
+      },
+    },
+  );
 /* pole-zero plots: describe the poles, zeros and marked points in words */
-window.__zText=function(o){const f=v=>{const a=Math.abs(v)<5e-4?0:v;return String(+a.toFixed(3)).replace('-','−')};
-  const cx=(x,y)=>{const r=Math.hypot(x,y),a=Math.atan2(y,x)*180/Math.PI;return `${f(x)}${Math.abs(y)<5e-4?'':(y<0?' − j':' + j')+f(Math.abs(y))} (distance ${f(r)} from the origin, angle ${f(a)}°)`};
-  const it=o.items||[],P=it.filter(i=>i.k==='p'),Z=it.filter(i=>i.k==='z'),T=it.filter(i=>i.k==='pt');
-  let t=`z-plane with the unit circle. `;
-  t+=P.length?`${P.length} pole${P.length>1?'s':''}: ${P.map(i=>cx(i.x,i.y)).join('; ')}. `:'No poles. ';
-  t+=Z.length?`${Z.length} zero${Z.length>1?'s':''}: ${Z.map(i=>cx(i.x,i.y)).join('; ')}. `:'';
-  if(T.length)t+=T.map(i=>`Point ${i.lab||''} at ${cx(i.x,i.y)}`).join('. ')+'.';
-  return t};
-if(!window.CAPZ)window.CAPZ=new Proxy({},{get:(t,id)=>(o)=>{window.__CAP[id]={a11yText:window.__zText(o)};if(window.__CAPDONE)window.__CAPDONE(id)}});
+window.__zText = function (o) {
+  const f = (v) => {
+    const a = Math.abs(v) < 5e-4 ? 0 : v;
+    return String(+a.toFixed(3)).replace("-", "−");
+  };
+  const cx = (x, y) => {
+    const r = Math.hypot(x, y),
+      a = (Math.atan2(y, x) * 180) / Math.PI;
+    return `${f(x)}${Math.abs(y) < 5e-4 ? "" : (y < 0 ? " − j" : " + j") + f(Math.abs(y))} (distance ${f(r)} from the origin, angle ${f(a)}°)`;
+  };
+  const it = o.items || [],
+    P = it.filter((i) => i.k === "p"),
+    Z = it.filter((i) => i.k === "z"),
+    T = it.filter((i) => i.k === "pt");
+  let t = `z-plane with the unit circle. `;
+  t += P.length
+    ? `${P.length} pole${P.length > 1 ? "s" : ""}: ${P.map((i) => cx(i.x, i.y)).join("; ")}. `
+    : "No poles. ";
+  t += Z.length ? `${Z.length} zero${Z.length > 1 ? "s" : ""}: ${Z.map((i) => cx(i.x, i.y)).join("; ")}. ` : "";
+  if (T.length) t += T.map((i) => `Point ${i.lab || ""} at ${cx(i.x, i.y)}`).join(". ") + ".";
+  return t;
+};
+if (!window.CAPZ)
+  window.CAPZ = new Proxy(
+    {},
+    {
+      get: (t, id) => (o) => {
+        window.__CAP[id] = { a11yText: window.__zText(o) };
+        if (window.__CAPDONE) window.__CAPDONE(id);
+      },
+    },
+  );
 </script>
 <script>
-(function(){
-"use strict";
-const $=s=>document.querySelector(s);
-const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ============================================================================
+   CONVOLUTION MACHINE · Dr. Seán Mullery, Atlantic Technological University
+   Digital Signal Processing 301, lecture 4: convolution.
 
-/* ---------- number helpers ---------- */
-function r3(v){return Math.round(v*1000)/1000}
-function fmt(v){if(Math.abs(v)<5e-10)v=0;let s=String(r3(v));if(s==="-0")s="0";return s.replace('-','−')}
-function plain(v){let s=String(Math.round(v*10000)/10000);return s==="-0"?"0":s}
-function idx(i){return i<0?'−'+(-i):String(i)}
+   What the page teaches:
+     - The output side view (the "convolution machine"): to get y[n], flip
+       h[n], line it up under x[n] ending at n, multiply sample by sample and
+       add the products.
+     - The input side view: each input sample x[k] sends a scaled, shifted
+       copy of h[n] into the output; adding all the copies gives the same y[n].
+     - Correlation: the same machine with the target t[n] not flipped.
+     - End effects: the first and last M − 1 outputs, where h[n] is not fully
+       immersed in the input (zero padding).
+     - Quiz mode: predict each y[n] before it is shown.
 
-/* ---------- presets ---------- */
-function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function slopes(){const segs=[[5,0],[8,0.25],[5,0],[6,-0.5],[6,0.15]];let v=0,o=[];for(const[len,s]of segs){for(let i=0;i<len;i++){o.push(r3(v));v+=s}}return o}
-const SL=slopes();
-const DIFF=SL.map((v,i)=>r3(v-(i?SL[i-1]:0)));
-const LP13=Array(13).fill(r3(1/13));
-const HP13=LP13.map((v,i)=>i===6?r3(1-1/13):-v);
-const RAMP_SINE=Array.from({length:52},(_,n)=>r3(n/35+0.5*Math.sin(2*Math.PI*n/13)));
-const DC_SINE=Array.from({length:52},(_,n)=>r3(2+Math.sin(2*Math.PI*n/13)));
-const TRI=[0.2,0.4,0.6,0.8,1,0.8,0.6,0.4,0.2];
-const RADAR=(function(){const rnd=mulberry32(7);const o=[];for(let n=0;n<64;n++){const u=Math.max(1e-9,rnd()),w=rnd();o.push(0.28*Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*w))}for(let j=0;j<TRI.length;j++)o[30+j]+=TRI[j];return o.map(v=>Math.round(v*100)/100)})();
-const SMITH_X=[0,-1,-1.3,2,1.4,1.4,0.6,0,-0.7], SMITH_H=[1,-0.5,-0.3,-0.2];
+   Map of this script:
+     1. CONFIG            presets, limits, timings, drawing geometry
+     2. MODEL             convolution / correlation and the preset signals
+     3. STATE
+     4. DRAWING           the machine (SVG), the readout table, the h[n] editor
+     5. CONTROLS          moving the machine, playing, presets, typed signals
+     6. DRAGGING          editing x[n] and h[n] with the pointer
+     7. WIRING            events and keyboard
 
-const PRESETS=[
- {id:'smith',name:"Smith's example (slides 20–24)",x:SMITH_X,h:SMITH_H,mode:'conv',note:'<b>9-point input, 4-point impulse response, 9 + 4 − 1 = 12 output samples.</b> The same numbers as the convolution machine animation on slide 24.'},
- {id:'delta',name:'Delta function δ[n] (slide 31)',x:SMITH_X,h:[1],mode:'conv',note:'<b>h[n] = δ[n].</b> The output is identical to the input: the system passes every signal unchanged.'},
- {id:'gain',name:'Amplifier 1.5·δ[n] (slide 33)',x:SMITH_X,h:[1.5],mode:'conv',note:'<b>h[n] = 1.5δ[n].</b> A scaled delta function makes an amplifier. Try 0.5 in the h[n] box for an attenuator.'},
- {id:'delay',name:'Delay δ[n−3] (slide 34)',x:SMITH_X,h:[0,0,0,1],mode:'conv',note:'<b>h[n] = δ[n−3].</b> A shifted delta function delays the whole signal by 3 samples.'},
- {id:'echo',name:'Echo δ[n] + 0.5δ[n−6] (slide 36)',x:[0,1,2,1,0,0,0,0,0,0,0,0],h:[1,0,0,0,0,0,0.5],mode:'conv',note:'<b>Superposition:</b> the output is the input plus a half-size copy 6 samples later.'},
- {id:'diff',name:'First difference (slides 38–42)',x:SL,h:[1,-1],mode:'conv',note:'<b>h[n] = δ[n] − δ[n−1].</b> Each output is x[n] − x[n−1], the slope of the input. Flat sections give zero.'},
- {id:'rsum',name:'Running sum (slides 38–43)',x:DIFF,h:Array(30).fill(1),mode:'conv',note:'<b>h[n] = 1 for 30 samples</b> (a truncated step). Undoes the first difference: the output rebuilds the piecewise-linear signal.'},
- {id:'lp',name:'Low-pass: 13-point moving average (slides 44–47)',x:RAMP_SINE,h:LP13,mode:'conv',note:'<b>Ramp + sine (period 13).</b> Averaging over exactly one period removes the sine and keeps the slow ramp. The kernel sums to 1, so gain at DC is 1.'},
- {id:'hp',name:'High-pass: δ[n] − low-pass (slides 48–51)',x:RAMP_SINE,h:HP13,mode:'conv',note:'<b>Delta at the centre minus the moving average.</b> The kernel sums to 0, so DC is removed and the sine passes.'},
- {id:'ends',name:'Sine + DC: end effects (slide 27)',x:DC_SINE,h:HP13,mode:'conv',note:'<b>High-pass on a sine sitting on DC 2.</b> The middle is clean; the first and last M − 1 = 12 outputs are a mess because h[n] is not fully immersed.'},
- {id:'radar',name:'Radar: triangle in noise (slides 63–70)',x:RADAR,h:TRI,mode:'corr',note:'<b>Correlation with the target t[n].</b> The noisy echo starts at x[30]. The peak in y[n] lands where the machine window lines up with it (n = 38 here, the window’s right edge).'}
-];
+   There is no window.*LAB hook on this page. Recording scripts drive it
+   through its controls (#preset, #bFwd, #oGhost and so on).
+   The other scripts on the page are shared by all the labs (accessibility
+   layer, Safari arrow-key fix, Apple Pencil fix).
+   ========================================================================== */
+(function () {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---------- state ---------- */
-const S={x:[],h:[],mode:'conv',view:'output',n:0,k:0,mpos:0,playing:false,timer:null,
-  quiz:false,edges:true,ghost:false,ans:{},right:0,tried:0,preset:'smith',speed:700,
-  sx:null,sk:null,sy:null,sc:null,drag:null,geo:null};
-let Y=[],G=[];
+  /* ==========================================================================
+     1. CONFIG
+     --------------------------------------------------------------------------
+     The preset list itself (names, signals, notes) is PRESETS, below the
+     MODEL section, because the signals are built by model functions.
+     The speed choices are in the HTML (id="speed").
+     ======================================================================== */
+  const CONFIG = {
+    startPreset: "smith", // the preset loaded on first view
+    startSpeed: 700, // ms per step when playing (must match the selected option of id="speed")
+    maxInputLength: 200, // longest x[n] that can be typed in
+    maxKernelLength: 60, // longest h[n] (or t[n]) that can be typed in
+    dragStepsPerUnit: 10, // dragged values snap to steps of 1/10 = 0.1
+    moveMs: 280, // the machine glides to the next n in at most this long …
+    moveFraction: 0.55, // … or this fraction of the step time, if shorter
+    firstStepMaxMs: 350, // "Play": wait before the first step (at most the step time)
+    quizAbsTolerance: 0.011, // a quiz answer is right within ±0.011 …
+    quizRelTolerance: 0.01, // … or within 1 %, whichever is larger
 
-function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r)));const f=r/p;return(f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p}
-function niceScale(vals){let lo=0,hi=0;for(const v of vals){if(v<lo)lo=v;if(v>hi)hi=v}
-  if(hi-lo<1e-9){hi=1;lo=-1}const step=niceStep((hi-lo)/4);lo=Math.floor(lo/step-1e-9)*step;hi=Math.ceil(hi/step+1e-9)*step;
-  if(lo===0&&hi>0&&vals.some(v=>v<0))lo=-step;return{lo,hi,step}}
+    // Radar preset: a triangle hidden in seeded Gaussian noise
+    radarSeed: 7,
+    radarLength: 64,
+    radarNoiseSD: 0.28,
+    radarEchoStart: 30, // the echo starts at x[30]
 
-function compute(){
-  const N=S.x.length,M=S.h.length;
-  G=S.mode==='conv'?S.h.slice():S.h.slice().reverse();
-  Y=new Array(N+M-1).fill(0);
-  for(let i=0;i<N;i++)for(let k=0;k<M;k++)Y[i+k]+=S.x[i]*G[k];
-  if(!S.drag||S.drag.which!=='x')S.sx=niceScale(S.x);
-  if(!S.drag||S.drag.which!=='h')S.sk=niceScale(S.h);
-  S.sy=niceScale(Y);
-  let cmin=0,cmax=0;const mx=Math.max(...S.x),mn=Math.min(...S.x),gx=Math.max(...G),gn=Math.min(...G);
-  for(const a of[mx,mn])for(const b of[gx,gn]){cmin=Math.min(cmin,a*b);cmax=Math.max(cmax,a*b)}
-  S.sc=niceScale([cmin,cmax]);
-}
-function maxPos(){return S.view==='output'?S.x.length+S.h.length-2:S.x.length-1}
-function curPos(){return S.view==='output'?S.n:S.k}
-function resetQuiz(){S.ans={};S.right=0;S.tried=0}
+    // Drawing of the machine, in SVG units (the SVG's viewBox is 1000 × 520)
+    W: 1000,
+    H: 520,
+    LM: 96, // left margin (row labels and tick values)
+    RM: 14, // right margin
+    RX: [22, 140], // top and bottom of the x[n] row
+    RM_: [170, 338], // top and bottom of the middle row
+    RY: [364, 488], // top and bottom of the y[n] row
+  };
+  const { W, LM, RM, RX, RM_, RY } = CONFIG;
 
-/* ---------- drawing ---------- */
-const W=1000,H=520,LM=96,RM=14;
-const RX=[22,140], RM_=[170,338], RY=[364,488];
-function sy(v,s,t,b){return b-(v-s.lo)/(s.hi-s.lo)*(b-t)}
+  /* ==========================================================================
+     2. MODEL
+     ======================================================================== */
 
-function gridRows(s,t,b){let o='';const n=Math.round((s.hi-s.lo)/s.step);
-  for(let j=0;j<=n;j++){const v=s.lo+j*s.step,y=sy(v,s,t,b);
-    o+=`<line class="${Math.abs(v)<1e-9?'g-zero':'g-grid'}" x1="${LM}" x2="${W-RM}" y1="${y}" y2="${y}"/>`;
-    o+=`<text class="tick" x="${LM-6}" y="${y+4}" text-anchor="end">${fmt(v)}</text>`}
-  return o}
-function stem(cls,x,v,s,t,b,r,extra){const y0=sy(0,s,t,b),y=sy(v,s,t,b);
-  return `<g class="${cls}"${extra||''}><line x1="${x}" x2="${x}" y1="${y0}" y2="${y}"/><circle cx="${x}" cy="${y}" r="${r}"/></g>`}
-function arrow(x,y1,y2,cls,headCls){return `<line class="${cls}" x1="${x}" x2="${x}" y1="${y1}" y2="${y2-4}"/><path class="${headCls}" d="M${x-3.5},${y2-5} L${x+3.5},${y2-5} L${x},${y2} Z"/>`}
+  /* ---------- number helpers ---------- */
 
-function drawStage(){
-  const N=S.x.length,M=S.h.length,L=N+M-1;
-  const iMin=-(M-1),iMax=L-1,P=iMax-iMin+1,cw=(W-LM-RM)/P;
-  const X=i=>LM+(i-iMin+0.5)*cw;
-  const r=Math.max(2,Math.min(5.5,cw*0.3));
-  S.geo={iMin,cw,X};
-  const every=cw>=20?1:cw>=10?2:cw>=5?5:10;
-  const kname=S.mode==='conv'?'h':'t';
-  let o='';
-
-  /* ---- x row ---- */
-  o+=`<text class="rowlab" x="8" y="${(RX[0]+RX[1])/2+6}">x[n]</text>`;
-  o+=gridRows(S.sx,RX[0],RX[1]);
-  if(S.view==='output'){const m=S.mpos;o+=`<rect class="band" x="${X(m-M+1)-cw/2}" y="${RX[0]-8}" width="${M*cw}" height="${RX[1]-RX[0]+30}" rx="3"/>`}
-  else{o+=`<rect class="band" x="${X(S.k)-cw/2}" y="${RX[0]-8}" width="${cw}" height="${RX[1]-RX[0]+30}" rx="3"/>`}
-  const yz=sy(0,S.sx,RX[0],RX[1]);
-  if(S.edges){for(let i=iMin;i<=iMax;i++){if(i>=0&&i<N)continue;o+=`<circle class="pad" cx="${X(i)}" cy="${yz}" r="${r}"/>`}}
-  for(let i=0;i<N;i++){o+=stem('xs drag',X(i),S.x[i],S.sx,RX[0],RX[1],r,` data-i="${i}"`)}
-  if(S.view==='input'){o+=`<circle class="ring" cx="${X(S.k)}" cy="${sy(S.x[S.k],S.sx,RX[0],RX[1])}" r="${r+3.5}"/>`}
-  for(let i=iMin;i<=iMax;i++){if(((i%every)+every)%every)continue;if(i<0&&!S.edges)continue;if(i>=N&&!S.edges)continue;
-    o+=`<text class="idx${(i<0||i>=N)?' neg':''}" x="${X(i)}" y="${RX[1]+20}" text-anchor="middle">${idx(i)}</text>`}
-
-  /* ---- middle row ---- */
-  if(S.view==='output'){
-    const m=S.mpos,left=X(m-M+1)-cw/2,right=X(m)+cw/2;
-    o+=`<text class="rowlab" x="8" y="${(RM_[0]+RM_[1])/2-2}">${kname}[n]</text>`;
-    o+=`<text class="rowsub" x="8" y="${(RM_[0]+RM_[1])/2+16}">${S.mode==='conv'?'flipped':'not flipped'}</text>`;
-    o+=`<rect class="boxfill" x="${left-4}" y="${RM_[0]}" width="${right-left+8}" height="${RM_[1]-RM_[0]}" rx="4"/>`;
-    o+=`<rect class="box" x="${left-4}" y="${RM_[0]}" width="${right-left+8}" height="${RM_[1]-RM_[0]}" rx="4"/>`;
-    const kt=206,kb=272,mr=Math.min(7,cw*0.36),showMult=cw>=9,sumX=X(m),sumY=322;
-    const nInt=Math.round(m);
-    for(let j=0;j<M;j++){
-      const xi=m-M+1+j,cx=X(xi),xiInt=nInt-M+1+j,isPad=xiInt<0||xiInt>=N;
-      if(showMult){
-        o+=arrow(cx,RX[1]+26,190-mr,isPad?'flow-pad':'flow','head');
-        o+=`<circle class="mult" cx="${cx}" cy="190" r="${mr}"/>`;
-        const d=mr*0.55;o+=`<line class="multx" x1="${cx-d}" y1="${190-d}" x2="${cx+d}" y2="${190+d}"/><line class="multx" x1="${cx-d}" y1="${190+d}" x2="${cx+d}" y2="${190-d}"/>`;
-      }else{o+=`<line class="${isPad?'flow-pad':'flow'}" x1="${cx}" x2="${cx}" y1="${RX[1]+26}" y2="200"/>`}
-      o+=`<path class="flow" d="M${cx},${kb+(M<=16&&cw>=16?22:6)} L${sumX},${sumY-9}" opacity="0.5"/>`;
-    }
-    const kz=sy(0,S.sk,kt,kb);
-    o+=`<line class="g-zero" x1="${left}" x2="${right}" y1="${kz}" y2="${kz}"/>`;
-    for(let j=0;j<M;j++){o+=stem('ks',X(m-M+1+j),G[M-1-j],S.sk,kt,kb,r)}
-    if(M<=16&&cw>=16){for(let j=0;j<M;j++){const kk=S.mode==='conv'?M-1-j:j;o+=`<text class="idx" x="${X(m-M+1+j)}" y="${kb+16}" text-anchor="middle" style="fill:var(--orange)">${kk}</text>`}}
-    o+=`<circle class="sum" cx="${sumX}" cy="${sumY}" r="9"/><text class="sumtxt" x="${sumX}" y="${sumY+4.5}" text-anchor="middle">Σ</text>`;
-    o+=arrow(sumX,sumY+9,RY[0]-6,'out','outhead');
-  }else{
-    o+=`<text class="rowlab" x="8" y="${(RM_[0]+RM_[1])/2-2}" style="font-size:14px">x[k]·${S.mode==='conv'?'h':'t′'}</text>`;
-    o+=`<text class="rowsub" x="8" y="${(RM_[0]+RM_[1])/2+16}">[n − k]</text>`;
-    const t=RM_[0]+8,b=RM_[1]-8;
-    o+=gridRows(S.sc,t,b);
-    for(let k=0;k<S.k;k++){for(let j=0;j<M;j++){const v=S.x[k]*G[j];if(Math.abs(v)<1e-12)continue;o+=`<circle class="ghost-dot" cx="${X(k+j)}" cy="${sy(v,S.sc,t,b)}" r="${Math.max(1.5,r*0.55)}" opacity="0.6"/>`}}
-    o+=`<rect class="band" x="${X(S.k)-cw/2}" y="${t-4}" width="${M*cw}" height="${b-t+8}" rx="3"/>`;
-    for(let j=0;j<M;j++){o+=stem('ks',X(S.k+j),S.x[S.k]*G[j],S.sc,t,b,r)}
+  // Rounds to 3 decimals.
+  function r3(v) {
+    return Math.round(v * 1000) / 1000;
+  }
+  // Number → label: 3 decimals, true minus sign, no "−0".
+  function fmt(v) {
+    if (Math.abs(v) < 5e-10) v = 0;
+    let s = String(r3(v));
+    if (s === "-0") s = "0";
+    return s.replace("-", "−");
+  }
+  // Number → text for the typing boxes: 4 decimals, ordinary hyphen.
+  function plain(v) {
+    let s = String(Math.round(v * 10000) / 10000);
+    return s === "-0" ? "0" : s;
+  }
+  // Sample index → label, with a true minus sign for negative n.
+  function idx(i) {
+    return i < 0 ? "−" + -i : String(i);
   }
 
-  /* ---- y row ---- */
-  o+=`<text class="rowlab" x="8" y="${(RY[0]+RY[1])/2+6}">y[n]</text>`;
-  o+=gridRows(S.sy,RY[0],RY[1]);
-  if(S.edges&&M>1){
-    const part=i=>i<M-1||i>N-1,bands=[];
-    for(let i=0;i<L;i++){if(!part(i))continue;let j=i;while(j+1<L&&part(j+1))j++;bands.push([i,j]);i=j}
-    for(const[a,b]of bands){const x0=X(a)-cw/2,w=(b-a+1)*cw;o+=`<rect class="edgeband" x="${x0}" y="${RY[0]-6}" width="${w}" height="${RY[1]-RY[0]+12}"/>`;
-      let lab=kname+' not fully immersed';if(w<lab.length*6.1+6)lab='not immersed';const tw=lab.length*6.1;
-      if(w>=tw*0.75){const cx=Math.max(LM+tw/2+2,Math.min(W-RM-tw/2-2,x0+w/2));o+=`<text class="edgetxt" x="${cx}" y="${RY[0]+4}" text-anchor="middle">${lab}</text>`}}
+  // Seeded random numbers in [0, 1); the same seed always gives the same signal.
+  function mulberry32(a) {
+    return function () {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
   }
-  const yy=v=>sy(v,S.sy,RY[0],RY[1]),y0=yy(0);
-  if(S.view==='output'){
-    const n=S.n,hide=S.quiz&&!S.ans[n],arriving=S.mpos<n-0.02;
-    for(let i=0;i<L;i++){
-      if(i<n)o+=stem('ys',X(i),Y[i],S.sy,RY[0],RY[1],r);
-      else if(i===n&&arriving){if(S.ghost&&!S.quiz)o+=`<circle class="ghost" cx="${X(i)}" cy="${yy(Y[i])}" r="${r}"/>`}
-      else if(i===n){if(hide){o+=`<text class="qmark" x="${X(i)}" y="${y0-8}" text-anchor="middle">?</text>`}
-        else{o+=stem('ys',X(i),Y[i],S.sy,RY[0],RY[1],r)+`<circle class="ring" cx="${X(i)}" cy="${yy(Y[i])}" r="${r+3.5}"/>`}}
-      else if(S.ghost&&!S.quiz){o+=`<circle class="ghost" cx="${X(i)}" cy="${yy(Y[i])}" r="${r}"/>`}
+
+  // Convolution:  y[n] = Σ_k x[k] · g[n − k],  n = 0 … N + M − 2.
+  // Done "input side": each x[i] adds x[i]·g[k] to y[i + k].
+  // For convolution g = h. For correlation g = t reversed, because
+  // correlating with t is the same as convolving with t flipped.
+  // In: x (N samples), kernel (M samples), mode "conv" or "corr".
+  // Out: { y, g }, where g is the kernel as used.
+  function convolve(x, kernel, mode) {
+    const N = x.length;
+    const M = kernel.length;
+    const g = mode === "conv" ? kernel.slice() : kernel.slice().reverse();
+    const y = new Array(N + M - 1).fill(0);
+    for (let i = 0; i < N; i++) for (let k = 0; k < M; k++) y[i + k] += x[i] * g[k];
+    return { y, g };
+  }
+
+  // The output built from the first inputs only, x[0] … x[upTo]: the input
+  // side view part way through.
+  function partialOutput(x, g, upTo) {
+    const M = g.length;
+    const part = new Array(x.length + M - 1).fill(0);
+    for (let k = 0; k <= upTo; k++) for (let j = 0; j < M; j++) part[k + j] += x[k] * g[j];
+    return part;
+  }
+
+  // "Nice" tick step near r: 1, 2, 2.5 or 5 times a power of ten.
+  function niceStep(r) {
+    const p = Math.pow(10, Math.floor(Math.log10(r)));
+    const f = r / p;
+    return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+  }
+
+  // An axis for the values: about 4 nice steps, always including 0, and with
+  // at least one step below 0 if any value is negative.
+  function niceScale(vals) {
+    let lo = 0;
+    let hi = 0;
+    for (const v of vals) {
+      if (v < lo) lo = v;
+      if (v > hi) hi = v;
     }
-  }else{
-    const part=new Array(L).fill(0);for(let k=0;k<=S.k;k++)for(let j=0;j<M;j++)part[k+j]+=S.x[k]*G[j];
-    for(let i=0;i<L;i++){
-      if(S.ghost)o+=`<circle class="ghost" cx="${X(i)}" cy="${yy(Y[i])}" r="${r}"/>`;
-      if(i<=S.k+M-1)o+=stem('ys',X(i),part[i],S.sy,RY[0],RY[1],r);
-      if(i>=S.k&&i<=S.k+M-1)o+=`<circle class="ring" cx="${X(i)}" cy="${yy(part[i])}" r="${r+3}"/>`;
+    if (hi - lo < 1e-9) {
+      hi = 1;
+      lo = -1;
+    }
+    const step = niceStep((hi - lo) / 4);
+    lo = Math.floor(lo / step - 1e-9) * step;
+    hi = Math.ceil(hi / step + 1e-9) * step;
+    if (lo === 0 && hi > 0 && vals.some((v) => v < 0)) lo = -step;
+    return { lo, hi, step };
+  }
+
+  /* ---------- the preset signals ---------- */
+
+  // Piecewise-linear signal for the first-difference example: segments of
+  // [length, slope].
+  function slopes() {
+    const segs = [
+      [5, 0],
+      [8, 0.25],
+      [5, 0],
+      [6, -0.5],
+      [6, 0.15],
+    ];
+    let v = 0;
+    const o = [];
+    for (const [len, s] of segs) {
+      for (let i = 0; i < len; i++) {
+        o.push(r3(v));
+        v += s;
+      }
+    }
+    return o;
+  }
+  const SL = slopes();
+  const DIFF = SL.map((v, i) => r3(v - (i ? SL[i - 1] : 0))); // its first difference
+  const LP13 = Array(13).fill(r3(1 / 13)); // 13-point moving average
+  const HP13 = LP13.map((v, i) => (i === 6 ? r3(1 - 1 / 13) : -v)); // δ[n − 6] minus the moving average
+  const RAMP_SINE = Array.from({ length: 52 }, (_, n) => r3(n / 35 + 0.5 * Math.sin((2 * Math.PI * n) / 13)));
+  const DC_SINE = Array.from({ length: 52 }, (_, n) => r3(2 + Math.sin((2 * Math.PI * n) / 13)));
+  const TRI = [0.2, 0.4, 0.6, 0.8, 1, 0.8, 0.6, 0.4, 0.2]; // the radar target
+
+  // Radar echo: Gaussian noise (Box–Muller) with the triangle added at
+  // radarEchoStart, rounded to 2 decimals.
+  const RADAR = (function () {
+    const rnd = mulberry32(CONFIG.radarSeed);
+    const o = [];
+    for (let n = 0; n < CONFIG.radarLength; n++) {
+      const u = Math.max(1e-9, rnd());
+      const w = rnd();
+      o.push(CONFIG.radarNoiseSD * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * w));
+    }
+    for (let j = 0; j < TRI.length; j++) o[CONFIG.radarEchoStart + j] += TRI[j];
+    return o.map((v) => Math.round(v * 100) / 100);
+  })();
+
+  const SMITH_X = [0, -1, -1.3, 2, 1.4, 1.4, 0.6, 0, -0.7];
+  const SMITH_H = [1, -0.5, -0.3, -0.2];
+
+  // The "Example" list. Each preset: id, name (shown in the list), x, h,
+  // mode ("conv" or "corr") and note (shown under the list).
+  const PRESETS = [
+    {
+      id: "smith",
+      name: "Smith's example (slides 20–24)",
+      x: SMITH_X,
+      h: SMITH_H,
+      mode: "conv",
+      note: "<b>9-point input, 4-point impulse response, 9 + 4 − 1 = 12 output samples.</b> The same numbers as the convolution machine animation on slide 24.",
+    },
+    {
+      id: "delta",
+      name: "Delta function δ[n] (slide 31)",
+      x: SMITH_X,
+      h: [1],
+      mode: "conv",
+      note: "<b>h[n] = δ[n].</b> The output is identical to the input: the system passes every signal unchanged.",
+    },
+    {
+      id: "gain",
+      name: "Amplifier 1.5·δ[n] (slide 33)",
+      x: SMITH_X,
+      h: [1.5],
+      mode: "conv",
+      note: "<b>h[n] = 1.5δ[n].</b> A scaled delta function makes an amplifier. Try 0.5 in the h[n] box for an attenuator.",
+    },
+    {
+      id: "delay",
+      name: "Delay δ[n−3] (slide 34)",
+      x: SMITH_X,
+      h: [0, 0, 0, 1],
+      mode: "conv",
+      note: "<b>h[n] = δ[n−3].</b> A shifted delta function delays the whole signal by 3 samples.",
+    },
+    {
+      id: "echo",
+      name: "Echo δ[n] + 0.5δ[n−6] (slide 36)",
+      x: [0, 1, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+      h: [1, 0, 0, 0, 0, 0, 0.5],
+      mode: "conv",
+      note: "<b>Superposition:</b> the output is the input plus a half-size copy 6 samples later.",
+    },
+    {
+      id: "diff",
+      name: "First difference (slides 38–42)",
+      x: SL,
+      h: [1, -1],
+      mode: "conv",
+      note: "<b>h[n] = δ[n] − δ[n−1].</b> Each output is x[n] − x[n−1], the slope of the input. Flat sections give zero.",
+    },
+    {
+      id: "rsum",
+      name: "Running sum (slides 38–43)",
+      x: DIFF,
+      h: Array(30).fill(1),
+      mode: "conv",
+      note: "<b>h[n] = 1 for 30 samples</b> (a truncated step). Undoes the first difference: the output rebuilds the piecewise-linear signal.",
+    },
+    {
+      id: "lp",
+      name: "Low-pass: 13-point moving average (slides 44–47)",
+      x: RAMP_SINE,
+      h: LP13,
+      mode: "conv",
+      note: "<b>Ramp + sine (period 13).</b> Averaging over exactly one period removes the sine and keeps the slow ramp. The kernel sums to 1, so gain at DC is 1.",
+    },
+    {
+      id: "hp",
+      name: "High-pass: δ[n] − low-pass (slides 48–51)",
+      x: RAMP_SINE,
+      h: HP13,
+      mode: "conv",
+      note: "<b>Delta at the centre minus the moving average.</b> The kernel sums to 0, so DC is removed and the sine passes.",
+    },
+    {
+      id: "ends",
+      name: "Sine + DC: end effects (slide 27)",
+      x: DC_SINE,
+      h: HP13,
+      mode: "conv",
+      note: "<b>High-pass on a sine sitting on DC 2.</b> The middle is clean; the first and last M − 1 = 12 outputs are a mess because h[n] is not fully immersed.",
+    },
+    {
+      id: "radar",
+      name: "Radar: triangle in noise (slides 63–70)",
+      x: RADAR,
+      h: TRI,
+      mode: "corr",
+      note: "<b>Correlation with the target t[n].</b> The noisy echo starts at x[30]. The peak in y[n] lands where the machine window lines up with it (n = 38 here, the window’s right edge).",
+    },
+  ];
+
+  /* ==========================================================================
+     3. STATE
+     ======================================================================== */
+  const S = {
+    x: [], // input x[n]
+    h: [], // impulse response h[n] (or target t[n] in correlation mode)
+    mode: "conv", // "conv" or "corr"
+    view: "output", // "output" = the machine; "input" = input side view
+    n: 0, // output side: the output sample being built
+    k: 0, // input side: the input sample being added
+    mpos: 0, // where the machine is drawn (glides from n − 1 to n)
+    playing: false,
+    timer: null, // "Play" step timer
+    quiz: false,
+    edges: true, // show the zero padding and the "not fully immersed" bands
+    ghost: false, // show the whole output faintly ahead of the machine
+    ans: {}, // quiz answers by n: { g: guess or null, ok }
+    right: 0, // quiz score
+    tried: 0,
+    preset: CONFIG.startPreset,
+    speed: CONFIG.startSpeed,
+    sx: null, // axis scales for x, the kernel, y and the products
+    sk: null,
+    sy: null,
+    sc: null,
+    drag: null, // { which: "x", i } or { which: "h", j } while dragging
+    geo: null, // machine geometry, kept for dragging
+  };
+  let Y = []; // the full output y[n]
+  let G = []; // the kernel as used (h, or t reversed)
+
+  // Recomputes y[n] and the axis scales. The axis being dragged on keeps its
+  // scale, so the plot does not rescale under the pointer.
+  function compute() {
+    ({ y: Y, g: G } = convolve(S.x, S.h, S.mode));
+    if (!S.drag || S.drag.which !== "x") S.sx = niceScale(S.x);
+    if (!S.drag || S.drag.which !== "h") S.sk = niceScale(S.h);
+    S.sy = niceScale(Y);
+    // the products x·g lie between the extreme products of the extremes
+    let cmin = 0;
+    let cmax = 0;
+    const mx = Math.max(...S.x);
+    const mn = Math.min(...S.x);
+    const gx = Math.max(...G);
+    const gn = Math.min(...G);
+    for (const a of [mx, mn])
+      for (const b of [gx, gn]) {
+        cmin = Math.min(cmin, a * b);
+        cmax = Math.max(cmax, a * b);
+      }
+    S.sc = niceScale([cmin, cmax]);
+  }
+
+  // The last position: the last output sample, or the last input sample.
+  function maxPos() {
+    return S.view === "output" ? S.x.length + S.h.length - 2 : S.x.length - 1;
+  }
+  function curPos() {
+    return S.view === "output" ? S.n : S.k;
+  }
+  function resetQuiz() {
+    S.ans = {};
+    S.right = 0;
+    S.tried = 0;
+  }
+
+  /* ==========================================================================
+     4. DRAWING
+     ======================================================================== */
+
+  // Value → SVG y, for a scale s drawn between t (top) and b (bottom).
+  function sy(v, s, t, b) {
+    return b - ((v - s.lo) / (s.hi - s.lo)) * (b - t);
+  }
+
+  // Grid lines and tick labels for one row.
+  function gridRows(s, t, b) {
+    let o = "";
+    const n = Math.round((s.hi - s.lo) / s.step);
+    for (let j = 0; j <= n; j++) {
+      const v = s.lo + j * s.step;
+      const y = sy(v, s, t, b);
+      o += `<line class="${Math.abs(v) < 1e-9 ? "g-zero" : "g-grid"}" x1="${LM}" x2="${W - RM}" y1="${y}" y2="${y}"/>`;
+      o += `<text class="tick" x="${LM - 6}" y="${y + 4}" text-anchor="end">${fmt(v)}</text>`;
+    }
+    return o;
+  }
+
+  // One stem (line from 0 plus a dot) as SVG.
+  function stem(cls, x, v, s, t, b, r, extra) {
+    const y0 = sy(0, s, t, b);
+    const y = sy(v, s, t, b);
+    return `<g class="${cls}"${extra || ""}><line x1="${x}" x2="${x}" y1="${y0}" y2="${y}"/><circle cx="${x}" cy="${y}" r="${r}"/></g>`;
+  }
+
+  // A vertical arrow from y1 down to y2.
+  function arrow(x, y1, y2, cls, headCls) {
+    return `<line class="${cls}" x1="${x}" x2="${x}" y1="${y1}" y2="${y2 - 4}"/><path class="${headCls}" d="M${x - 3.5},${y2 - 5} L${x + 3.5},${y2 - 5} L${x},${y2} Z"/>`;
+  }
+
+  // The machine: x[n] row, middle row (the flipped kernel and the
+  // multipliers, or the input side's scaled copies), y[n] row.
+  function drawStage() {
+    const N = S.x.length;
+    const M = S.h.length;
+    const L = N + M - 1;
+    // the x axis runs from −(M−1) (padding) to the last output sample
+    const iMin = -(M - 1);
+    const iMax = L - 1;
+    const P = iMax - iMin + 1;
+    const cw = (W - LM - RM) / P; // width of one sample column
+    const X = (i) => LM + (i - iMin + 0.5) * cw;
+    const r = Math.max(2, Math.min(5.5, cw * 0.3)); // dot radius
+    S.geo = { iMin, cw, X };
+    const every = cw >= 20 ? 1 : cw >= 10 ? 2 : cw >= 5 ? 5 : 10; // label every n-th index
+    const kname = S.mode === "conv" ? "h" : "t";
+    let o = "";
+
+    /* ---- x row ---- */
+    o += `<text class="rowlab" x="8" y="${(RX[0] + RX[1]) / 2 + 6}">x[n]</text>`;
+    o += gridRows(S.sx, RX[0], RX[1]);
+    if (S.view === "output") {
+      const m = S.mpos;
+      o += `<rect class="band" x="${X(m - M + 1) - cw / 2}" y="${RX[0] - 8}" width="${M * cw}" height="${RX[1] - RX[0] + 30}" rx="3"/>`;
+    } else {
+      o += `<rect class="band" x="${X(S.k) - cw / 2}" y="${RX[0] - 8}" width="${cw}" height="${RX[1] - RX[0] + 30}" rx="3"/>`;
+    }
+    const yz = sy(0, S.sx, RX[0], RX[1]);
+    if (S.edges) {
+      // the zero padding before and after x[n]
+      for (let i = iMin; i <= iMax; i++) {
+        if (i >= 0 && i < N) continue;
+        o += `<circle class="pad" cx="${X(i)}" cy="${yz}" r="${r}"/>`;
+      }
+    }
+    for (let i = 0; i < N; i++) {
+      o += stem("xs drag", X(i), S.x[i], S.sx, RX[0], RX[1], r, ` data-i="${i}"`);
+    }
+    if (S.view === "input") {
+      o += `<circle class="ring" cx="${X(S.k)}" cy="${sy(S.x[S.k], S.sx, RX[0], RX[1])}" r="${r + 3.5}"/>`;
+    }
+    for (let i = iMin; i <= iMax; i++) {
+      if (((i % every) + every) % every) continue;
+      if (i < 0 && !S.edges) continue;
+      if (i >= N && !S.edges) continue;
+      o += `<text class="idx${i < 0 || i >= N ? " neg" : ""}" x="${X(i)}" y="${RX[1] + 20}" text-anchor="middle">${idx(i)}</text>`;
+    }
+
+    /* ---- middle row ---- */
+    if (S.view === "output") {
+      // the box holding the kernel, ending at the machine position m
+      const m = S.mpos;
+      const left = X(m - M + 1) - cw / 2;
+      const right = X(m) + cw / 2;
+      o += `<text class="rowlab" x="8" y="${(RM_[0] + RM_[1]) / 2 - 2}">${kname}[n]</text>`;
+      o += `<text class="rowsub" x="8" y="${(RM_[0] + RM_[1]) / 2 + 16}">${S.mode === "conv" ? "flipped" : "not flipped"}</text>`;
+      o += `<rect class="boxfill" x="${left - 4}" y="${RM_[0]}" width="${right - left + 8}" height="${RM_[1] - RM_[0]}" rx="4"/>`;
+      o += `<rect class="box" x="${left - 4}" y="${RM_[0]}" width="${right - left + 8}" height="${RM_[1] - RM_[0]}" rx="4"/>`;
+      const kt = 206; // top and bottom of the kernel plot inside the box
+      const kb = 272;
+      const mr = Math.min(7, cw * 0.36); // multiplier circle radius
+      const showMult = cw >= 9; // room for the × circles?
+      const sumX = X(m);
+      const sumY = 322;
+      const nInt = Math.round(m);
+      for (let j = 0; j < M; j++) {
+        const xi = m - M + 1 + j;
+        const cx = X(xi);
+        const xiInt = nInt - M + 1 + j;
+        const isPad = xiInt < 0 || xiInt >= N; // this product uses a padding zero
+        if (showMult) {
+          o += arrow(cx, RX[1] + 26, 190 - mr, isPad ? "flow-pad" : "flow", "head");
+          o += `<circle class="mult" cx="${cx}" cy="190" r="${mr}"/>`;
+          const d = mr * 0.55;
+          o += `<line class="multx" x1="${cx - d}" y1="${190 - d}" x2="${cx + d}" y2="${190 + d}"/><line class="multx" x1="${cx - d}" y1="${190 + d}" x2="${cx + d}" y2="${190 - d}"/>`;
+        } else {
+          o += `<line class="${isPad ? "flow-pad" : "flow"}" x1="${cx}" x2="${cx}" y1="${RX[1] + 26}" y2="200"/>`;
+        }
+        o += `<path class="flow" d="M${cx},${kb + (M <= 16 && cw >= 16 ? 22 : 6)} L${sumX},${sumY - 9}" opacity="0.5"/>`;
+      }
+      const kz = sy(0, S.sk, kt, kb);
+      o += `<line class="g-zero" x1="${left}" x2="${right}" y1="${kz}" y2="${kz}"/>`;
+      for (let j = 0; j < M; j++) {
+        o += stem("ks", X(m - M + 1 + j), G[M - 1 - j], S.sk, kt, kb, r);
+      }
+      // kernel indices under the box when there is room (counting down for convolution: it is flipped)
+      if (M <= 16 && cw >= 16) {
+        for (let j = 0; j < M; j++) {
+          const kk = S.mode === "conv" ? M - 1 - j : j;
+          o += `<text class="idx" x="${X(m - M + 1 + j)}" y="${kb + 16}" text-anchor="middle" style="fill:var(--orange)">${kk}</text>`;
+        }
+      }
+      o += `<circle class="sum" cx="${sumX}" cy="${sumY}" r="9"/><text class="sumtxt" x="${sumX}" y="${sumY + 4.5}" text-anchor="middle">Σ</text>`;
+      o += arrow(sumX, sumY + 9, RY[0] - 6, "out", "outhead");
+    } else {
+      // input side: the copies x[k]·g[n − k] added so far (faint) and the current one
+      o += `<text class="rowlab" x="8" y="${(RM_[0] + RM_[1]) / 2 - 2}" style="font-size:14px">x[k]·${S.mode === "conv" ? "h" : "t′"}</text>`;
+      o += `<text class="rowsub" x="8" y="${(RM_[0] + RM_[1]) / 2 + 16}">[n − k]</text>`;
+      const t = RM_[0] + 8;
+      const b = RM_[1] - 8;
+      o += gridRows(S.sc, t, b);
+      for (let k = 0; k < S.k; k++) {
+        for (let j = 0; j < M; j++) {
+          const v = S.x[k] * G[j];
+          if (Math.abs(v) < 1e-12) continue;
+          o += `<circle class="ghost-dot" cx="${X(k + j)}" cy="${sy(v, S.sc, t, b)}" r="${Math.max(1.5, r * 0.55)}" opacity="0.6"/>`;
+        }
+      }
+      o += `<rect class="band" x="${X(S.k) - cw / 2}" y="${t - 4}" width="${M * cw}" height="${b - t + 8}" rx="3"/>`;
+      for (let j = 0; j < M; j++) {
+        o += stem("ks", X(S.k + j), S.x[S.k] * G[j], S.sc, t, b, r);
+      }
+    }
+
+    /* ---- y row ---- */
+    o += `<text class="rowlab" x="8" y="${(RY[0] + RY[1]) / 2 + 6}">y[n]</text>`;
+    o += gridRows(S.sy, RY[0], RY[1]);
+    if (S.edges && M > 1) {
+      // shade the runs of outputs where the kernel is not fully immersed: n < M − 1 or n > N − 1
+      const part = (i) => i < M - 1 || i > N - 1;
+      const bands = [];
+      for (let i = 0; i < L; i++) {
+        if (!part(i)) continue;
+        let j = i;
+        while (j + 1 < L && part(j + 1)) j++;
+        bands.push([i, j]);
+        i = j;
+      }
+      for (const [a, b] of bands) {
+        const x0 = X(a) - cw / 2;
+        const w = (b - a + 1) * cw;
+        o += `<rect class="edgeband" x="${x0}" y="${RY[0] - 6}" width="${w}" height="${RY[1] - RY[0] + 12}"/>`;
+        // label, shortened if the band is narrow (≈ 6.1 SVG units per character)
+        let lab = kname + " not fully immersed";
+        if (w < lab.length * 6.1 + 6) lab = "not immersed";
+        const tw = lab.length * 6.1;
+        if (w >= tw * 0.75) {
+          const cx = Math.max(LM + tw / 2 + 2, Math.min(W - RM - tw / 2 - 2, x0 + w / 2));
+          o += `<text class="edgetxt" x="${cx}" y="${RY[0] + 4}" text-anchor="middle">${lab}</text>`;
+        }
+      }
+    }
+    const yy = (v) => sy(v, S.sy, RY[0], RY[1]);
+    const y0 = yy(0);
+    if (S.view === "output") {
+      // outputs before n are solid; y[n] is ringed (or "?" in the quiz); later ones are ghosts if asked
+      const n = S.n;
+      const hide = S.quiz && !S.ans[n];
+      const arriving = S.mpos < n - 0.02; // the machine is still gliding to n
+      for (let i = 0; i < L; i++) {
+        if (i < n) o += stem("ys", X(i), Y[i], S.sy, RY[0], RY[1], r);
+        else if (i === n && arriving) {
+          if (S.ghost && !S.quiz) o += `<circle class="ghost" cx="${X(i)}" cy="${yy(Y[i])}" r="${r}"/>`;
+        } else if (i === n) {
+          if (hide) {
+            o += `<text class="qmark" x="${X(i)}" y="${y0 - 8}" text-anchor="middle">?</text>`;
+          } else {
+            o +=
+              stem("ys", X(i), Y[i], S.sy, RY[0], RY[1], r) +
+              `<circle class="ring" cx="${X(i)}" cy="${yy(Y[i])}" r="${r + 3.5}"/>`;
+          }
+        } else if (S.ghost && !S.quiz) {
+          o += `<circle class="ghost" cx="${X(i)}" cy="${yy(Y[i])}" r="${r}"/>`;
+        }
+      }
+    } else {
+      // input side: the output built from x[0] … x[k], with the samples x[k] just changed ringed
+      const part = partialOutput(S.x, G, S.k);
+      for (let i = 0; i < L; i++) {
+        if (S.ghost) o += `<circle class="ghost" cx="${X(i)}" cy="${yy(Y[i])}" r="${r}"/>`;
+        if (i <= S.k + M - 1) o += stem("ys", X(i), part[i], S.sy, RY[0], RY[1], r);
+        if (i >= S.k && i <= S.k + M - 1) o += `<circle class="ring" cx="${X(i)}" cy="${yy(part[i])}" r="${r + 3}"/>`;
+      }
+    }
+    for (let i = 0; i < L; i++) {
+      if (i % every) continue;
+      o += `<text class="idx" x="${X(i)}" y="${RY[1] + 20}" text-anchor="middle">${i}</text>`;
+    }
+    $("#stage").innerHTML = o;
+  }
+
+  // The panel beside the machine: the sum written out as a table of
+  // products, the quiz, and an explanation.
+  function drawReadout() {
+    const N = S.x.length;
+    const M = S.h.length;
+    const el = $("#readout");
+    const K = S.mode === "conv" ? "h" : "t";
+    let h = "";
+    if (S.view === "output") {
+      const n = S.n;
+      const answered = !!S.ans[n];
+      const hide = S.quiz && !answered;
+      h += `<h2>Output sample y[${n}]</h2>`;
+      if (S.mode === "conv") h += `<div class="eq">y[${n}] = Σ h[k]·x[${n} − k],  k = 0…${M - 1}</div>`;
+      else h += `<div class="eq">y[${n}] = Σ t[j]·x[${n - M + 1} + j],  j = 0…${M - 1}</div>`;
+      h += `<div class="tbl-wrap"><table><thead><tr><th>${S.mode === "conv" ? "k" : "j"}</th><th>${K}[${S.mode === "conv" ? "k" : "j"}]</th><th>x[·]</th><th>product</th></tr></thead><tbody>`;
+      for (let a = 0; a < M; a++) {
+        // convolution pairs h[k] with x[n − k]; correlation pairs t[j] with x[n − M + 1 + j]
+        const xi = S.mode === "conv" ? n - a : n - M + 1 + a;
+        const kv = S.h[a];
+        const pad = xi < 0 || xi >= N;
+        const xv = pad ? 0 : S.x[xi];
+        const p = kv * xv;
+        h += `<tr class="${pad ? "pad" : ""}"><td>${a}</td><td>${fmt(kv)}</td><td>x[${idx(xi)}] = ${fmt(xv)}${pad ? " pad" : ""}</td><td>${hide ? "?" : fmt(p)}</td></tr>`;
+      }
+      h += `</tbody></table></div>`;
+      if (!S.quiz || answered) {
+        h += `<div class="total">y[${n}] = <b>${fmt(Y[n])}</b></div>`;
+        if (S.quiz) {
+          const a = S.ans[n];
+          h +=
+            a.g === null
+              ? `<p class="msg bad">Answer shown.</p>`
+              : `<p class="msg ${a.ok ? "good" : "bad"}">${a.ok ? "Correct." : "Not quite."} You said ${fmt(a.g)}.</p>`;
+        }
+      }
+      if (S.quiz) {
+        if (!answered) {
+          h += `<div class="quiz"><label class="lbl" for="guess">Your prediction for y[${n}]</label>
+        <div class="row"><input type="text" id="guess" inputmode="decimal" autocomplete="off" placeholder="e.g. 0.65"><button class="btn primary" id="bCheck">Check</button><button class="btn" id="bReveal">Show answer</button></div></div>`;
+        } else if (n < maxPos()) {
+          h += `<div class="quiz"><div class="row"><button class="btn primary" id="bNext">Next sample →</button></div></div>`;
+        }
+        h += `<p class="score">Score ${S.right} / ${S.tried}</p>`;
+      }
+      const inside = n >= M - 1 && n <= N - 1;
+      h += `<p class="expl">${inside ? `The ${K}[n] window is fully inside the input, so every product uses a real sample.` : `Part of the window hangs off the end of x[n]. Those samples are padded with zeros, so y[${n}] is built from incomplete information.`}</p>`;
+    } else {
+      const k = S.k;
+      const xv = S.x[k];
+      h += `<h2>Input sample x[${k}] = ${fmt(xv)}</h2>`;
+      h += `<div class="eq">adds ${fmt(xv)} · ${S.mode === "conv" ? "h" : "t′"}[n − ${k}] to the output</div>`;
+      const part = partialOutput(S.x, G, k);
+      h += `<div class="tbl-wrap"><table><thead><tr><th>n</th><th>${S.mode === "conv" ? "h" : "t′"}[n−${k}]</th><th>adds</th><th>y[n] so far</th></tr></thead><tbody>`;
+      for (let j = 0; j < M; j++) {
+        const nn = k + j;
+        h += `<tr class="hot"><td>${nn}</td><td>${fmt(G[j])}</td><td>${fmt(xv * G[j])}</td><td>${fmt(part[nn])}</td></tr>`;
+      }
+      h += `</tbody></table></div>`;
+      h += `<p class="expl">Each input sample sends a scaled, shifted copy of the impulse response into the output. Adding all ${N} copies gives exactly the same y[n] as the machine.${S.mode === "corr" ? " In correlation mode t′ is the target reversed, which is how correlation is written as a convolution (slide 83)." : ""}</p>`;
+      if (k === N - 1) h += `<div class="total">All ${N} copies added: output complete, ${N + M - 1} samples.</div>`;
+    }
+    el.innerHTML = h;
+    // the quiz buttons are rebuilt with the panel, so wire them each time
+    const g = $("#guess");
+    if (g) {
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          check();
+        }
+      });
+      $("#bCheck").onclick = check;
+      $("#bReveal").onclick = () => {
+        record(null);
+      };
+    }
+    const nx = $("#bNext");
+    if (nx) nx.onclick = () => step(1);
+  }
+
+  // Quiz "Check": accepts "−" and a decimal comma.
+  function check() {
+    const raw = ($("#guess").value || "").trim().replace(/−/g, "-").replace(",", ".");
+    const g = parseFloat(raw);
+    if (!isFinite(g)) {
+      $("#guess").focus();
+      $("#guess").setAttribute("aria-invalid", "true");
+      return;
+    }
+    record(g);
+  }
+
+  // Records a quiz answer (g = null for "Show answer") and scores it.
+  function record(g) {
+    const n = S.n;
+    const t = Y[n];
+    const ok =
+      g !== null && Math.abs(g - t) <= Math.max(CONFIG.quizAbsTolerance, CONFIG.quizRelTolerance * Math.abs(t));
+    S.ans[n] = { g, ok };
+    S.tried++;
+    if (ok) S.right++;
+    render();
+    const nx = $("#bNext");
+    if (nx) nx.focus();
+  }
+
+  // The small h[n] editor: drag the dots to reshape the kernel.
+  function drawHed() {
+    const M = S.h.length;
+    const w = 330; // SVG size and margins
+    const l = 40;
+    const rgt = 10;
+    const t = 14;
+    const b = 140;
+    const cw = (w - l - rgt) / M;
+    const X = (j) => l + (j + 0.5) * cw;
+    const r = Math.max(2, Math.min(6, cw * 0.3));
+    const s = S.sk;
+    let o = "";
+    const n = Math.round((s.hi - s.lo) / s.step);
+    for (let j = 0; j <= n; j++) {
+      const v = s.lo + j * s.step;
+      const y = sy(v, s, t, b);
+      o += `<line class="${Math.abs(v) < 1e-9 ? "g-zero" : "g-grid"}" x1="${l}" x2="${w - rgt}" y1="${y}" y2="${y}"/><text class="tick" x="${l - 5}" y="${y + 4}" text-anchor="end">${fmt(v)}</text>`;
+    }
+    for (let j = 0; j < M; j++) o += stem("ks drag", X(j), S.h[j], s, t, b, r, ` data-j="${j}"`);
+    const ev = cw >= 16 ? 1 : cw >= 8 ? 2 : 5;
+    for (let j = 0; j < M; j++) {
+      if (j % ev) continue;
+      o += `<text class="idx" x="${X(j)}" y="${b + 18}" text-anchor="middle">${j}</text>`;
+    }
+    $("#hed").innerHTML = o;
+    S.hgeo = { l, cw, t, b, M };
+  }
+
+  /* ==========================================================================
+     5. CONTROLS
+     ======================================================================== */
+
+  // Makes every control and label match the state.
+  function updateControls() {
+    const mp = maxPos();
+    const p = curPos();
+    const pos = $("#pos");
+    pos.max = mp;
+    pos.value = p;
+    pos.setAttribute(
+      "aria-valuetext",
+      S.view === "output" ? `output sample n = ${p} of ${mp}` : `input sample k = ${p} of ${mp}`,
+    );
+    // tell this page's accessibility layer what is shown
+    if (window.__convA11y) {
+      window.__convA11y({ x: S.x, h: S.h, Y, mode: S.mode, view: S.view, n: S.n, k: S.k, quiz: S.quiz, ans: S.ans });
+    }
+    $("#mConv").setAttribute("aria-pressed", S.mode === "conv");
+    $("#mCorr").setAttribute("aria-pressed", S.mode === "corr");
+    $("#vOut").setAttribute("aria-pressed", S.view === "output");
+    $("#vIn").setAttribute("aria-pressed", S.view === "input");
+    const N = S.x.length;
+    const M = S.h.length;
+    const kn = S.mode === "conv" ? "impulse response h[n]" : "target t[n]";
+    $("#lgK").textContent = kn;
+    $("#hHint").textContent =
+      S.mode === "conv" ? "Sample h[0] first. Up to 60 samples." : "Sample t[0] first. Up to 60 samples.";
+    $("#hTitle").textContent = S.mode === "conv" ? "Impulse response h[n]" : "Target t[n]";
+    $("#hedTitle").textContent = S.mode === "conv" ? "Drag to shape h[n]" : "Drag to shape t[n]";
+    $("#status").innerHTML =
+      (S.view === "output" ? `Machine at <b>n = ${S.n}</b> of 0…${mp}` : `Input sample <b>k = ${S.k}</b> of 0…${mp}`) +
+      ` · N = ${N}, M = ${M}, output length N + M − 1 = <b>${N + M - 1}</b>`;
+    $("#playTxt").textContent = S.playing ? "Pause" : "Play";
+    $("#playIcon").innerHTML = S.playing ? '<path d="M3 2h4v12H3zM9 2h4v12H9z"/>' : '<path d="M4 2v12l10-6z"/>';
+    $("#bPlay").disabled = S.quiz && S.view === "output"; // in the quiz, students step by hand
+    $("#bPlay").title = $("#bPlay").disabled ? "Play is off in quiz mode: answer, then step" : "Play or pause (Space)";
+    $("#bBack").disabled = p <= 0;
+    $("#bFwd").disabled = p >= mp;
+    $("#oGhost").disabled = S.quiz && S.view === "output"; // ghosts would give the answers away
+  }
+
+  function render() {
+    drawStage();
+    drawReadout();
+    drawHed();
+    updateControls();
+  }
+
+  // Moves to position p. In the output view a one-step move glides the
+  // machine across (ease in-out) unless the user prefers reduced motion.
+  let raf = 0;
+  function moveTo(p, animate) {
+    p = Math.max(0, Math.min(maxPos(), p));
+    if (S.view === "output") {
+      const from = S.mpos;
+      S.n = p;
+      if (!animate || reduceMotion || Math.abs(p - from) > 1.01) {
+        S.mpos = p;
+        render();
+        return;
+      }
+      drawReadout();
+      updateControls();
+      cancelAnimationFrame(raf);
+      const t0 = performance.now();
+      const dur = Math.min(CONFIG.moveMs, S.speed * CONFIG.moveFraction);
+      const f = (t) => {
+        const u = Math.min(1, (t - t0) / dur);
+        const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; // ease in-out
+        S.mpos = from + (p - from) * e;
+        drawStage();
+        if (u < 1) raf = requestAnimationFrame(f);
+      };
+      raf = requestAnimationFrame(f);
+    } else {
+      S.k = p;
+      render();
     }
   }
-  for(let i=0;i<L;i++){if(i%every)continue;o+=`<text class="idx" x="${X(i)}" y="${RY[1]+20}" text-anchor="middle">${i}</text>`}
-  $('#stage').innerHTML=o;
-}
 
-/* ---------- readout ---------- */
-function drawReadout(){
-  const N=S.x.length,M=S.h.length,el=$('#readout');
-  const K=S.mode==='conv'?'h':'t';
-  let h='';
-  if(S.view==='output'){
-    const n=S.n,answered=!!S.ans[n],hide=S.quiz&&!answered;
-    h+=`<h2>Output sample y[${n}]</h2>`;
-    if(S.mode==='conv')h+=`<div class="eq">y[${n}] = Σ h[k]·x[${n} − k],  k = 0…${M-1}</div>`;
-    else h+=`<div class="eq">y[${n}] = Σ t[j]·x[${n-M+1} + j],  j = 0…${M-1}</div>`;
-    h+=`<div class="tbl-wrap"><table><thead><tr><th>${S.mode==='conv'?'k':'j'}</th><th>${K}[${S.mode==='conv'?'k':'j'}]</th><th>x[·]</th><th>product</th></tr></thead><tbody>`;
-    for(let a=0;a<M;a++){
-      const xi=S.mode==='conv'?n-a:n-M+1+a, kv=S.h[a], pad=xi<0||xi>=N, xv=pad?0:S.x[xi], p=kv*xv;
-      h+=`<tr class="${pad?'pad':''}"><td>${a}</td><td>${fmt(kv)}</td><td>x[${idx(xi)}] = ${fmt(xv)}${pad?' pad':''}</td><td>${hide?'?':fmt(p)}</td></tr>`;
-    }
-    h+=`</tbody></table></div>`;
-    if(!S.quiz||answered){
-      h+=`<div class="total">y[${n}] = <b>${fmt(Y[n])}</b></div>`;
-      if(S.quiz){const a=S.ans[n];h+=a.g===null?`<p class="msg bad">Answer shown.</p>`:`<p class="msg ${a.ok?'good':'bad'}">${a.ok?'Correct.':'Not quite.'} You said ${fmt(a.g)}.</p>`}
-    }
-    if(S.quiz){
-      if(!answered){h+=`<div class="quiz"><label class="lbl" for="guess">Your prediction for y[${n}]</label>
-        <div class="row"><input type="text" id="guess" inputmode="decimal" autocomplete="off" placeholder="e.g. 0.65"><button class="btn primary" id="bCheck">Check</button><button class="btn" id="bReveal">Show answer</button></div></div>`}
-      else if(n<maxPos()){h+=`<div class="quiz"><div class="row"><button class="btn primary" id="bNext">Next sample →</button></div></div>`}
-      h+=`<p class="score">Score ${S.right} / ${S.tried}</p>`;
-    }
-    const inside=n>=M-1&&n<=N-1;
-    h+=`<p class="expl">${inside?`The ${K}[n] window is fully inside the input, so every product uses a real sample.`:`Part of the window hangs off the end of x[n]. Those samples are padded with zeros, so y[${n}] is built from incomplete information.`}</p>`;
-  }else{
-    const k=S.k,xv=S.x[k];
-    h+=`<h2>Input sample x[${k}] = ${fmt(xv)}</h2>`;
-    h+=`<div class="eq">adds ${fmt(xv)} · ${S.mode==='conv'?'h':'t′'}[n − ${k}] to the output</div>`;
-    const part=new Array(N+M-1).fill(0);for(let kk=0;kk<=k;kk++)for(let j=0;j<M;j++)part[kk+j]+=S.x[kk]*G[j];
-    h+=`<div class="tbl-wrap"><table><thead><tr><th>n</th><th>${S.mode==='conv'?'h':'t′'}[n−${k}]</th><th>adds</th><th>y[n] so far</th></tr></thead><tbody>`;
-    for(let j=0;j<M;j++){const nn=k+j;h+=`<tr class="hot"><td>${nn}</td><td>${fmt(G[j])}</td><td>${fmt(xv*G[j])}</td><td>${fmt(part[nn])}</td></tr>`}
-    h+=`</tbody></table></div>`;
-    h+=`<p class="expl">Each input sample sends a scaled, shifted copy of the impulse response into the output. Adding all ${N} copies gives exactly the same y[n] as the machine.${S.mode==='corr'?' In correlation mode t′ is the target reversed, which is how correlation is written as a convolution (slide 83).':''}</p>`;
-    if(k===N-1)h+=`<div class="total">All ${N} copies added: output complete, ${N+M-1} samples.</div>`;
+  function step(d) {
+    stop();
+    moveTo(curPos() + d, true);
   }
-  el.innerHTML=h;
-  const g=$('#guess');
-  if(g){g.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check()}});$('#bCheck').onclick=check;$('#bReveal').onclick=()=>{record(null)}}
-  const nx=$('#bNext');if(nx)nx.onclick=()=>step(1);
-}
-function check(){const raw=($('#guess').value||'').trim().replace(/−/g,'-').replace(',','.');const g=parseFloat(raw);
-  if(!isFinite(g)){$('#guess').focus();$('#guess').setAttribute('aria-invalid','true');return}record(g)}
-function record(g){const n=S.n,t=Y[n];const ok=g!==null&&Math.abs(g-t)<=Math.max(0.011,0.01*Math.abs(t));
-  S.ans[n]={g,ok};S.tried++;if(ok)S.right++;render();const nx=$('#bNext');if(nx)nx.focus()}
+  function stop() {
+    S.playing = false;
+    clearTimeout(S.timer);
+    updateControls();
+  }
+  function tick() {
+    if (!S.playing) return;
+    if (curPos() >= maxPos()) {
+      stop();
+      return;
+    }
+    moveTo(curPos() + 1, true);
+    S.timer = setTimeout(tick, S.speed);
+  }
+  // "Play": from the start if at the end; does nothing in the quiz's output view.
+  function play() {
+    if (S.playing) {
+      stop();
+      return;
+    }
+    if (S.quiz && S.view === "output") return;
+    if (curPos() >= maxPos()) moveTo(0, false);
+    S.playing = true;
+    updateControls();
+    S.timer = setTimeout(tick, Math.min(CONFIG.firstStepMaxMs, S.speed));
+  }
 
-/* ---------- h editor ---------- */
-function drawHed(){
-  const M=S.h.length,w=330,hgt=170,l=40,rgt=10,t=14,b=140,cw=(w-l-rgt)/M,X=j=>l+(j+0.5)*cw,r=Math.max(2,Math.min(6,cw*0.3));
-  const s=S.sk;let o='';const n=Math.round((s.hi-s.lo)/s.step);
-  for(let j=0;j<=n;j++){const v=s.lo+j*s.step,y=sy(v,s,t,b);o+=`<line class="${Math.abs(v)<1e-9?'g-zero':'g-grid'}" x1="${l}" x2="${w-rgt}" y1="${y}" y2="${y}"/><text class="tick" x="${l-5}" y="${y+4}" text-anchor="end">${fmt(v)}</text>`}
-  for(let j=0;j<M;j++)o+=stem('ks drag',X(j),S.h[j],s,t,b,r,` data-j="${j}"`);
-  const ev=cw>=16?1:cw>=8?2:5;
-  for(let j=0;j<M;j++){if(j%ev)continue;o+=`<text class="idx" x="${X(j)}" y="${b+18}" text-anchor="middle">${j}</text>`}
-  $('#hed').innerHTML=o;S.hgeo={l,cw,t,b,M};
-}
+  function loadPreset(id) {
+    const p = PRESETS.find((q) => q.id === id);
+    stop();
+    S.preset = id;
+    S.x = p.x.slice();
+    S.h = p.h.slice();
+    S.mode = p.mode;
+    S.n = 0;
+    S.k = 0;
+    S.mpos = 0;
+    resetQuiz();
+    $("#presetNote").innerHTML = p.note;
+    $("#preset").value = id;
+    syncText();
+    $("#err").textContent = "";
+    compute();
+    render();
+  }
 
-/* ---------- controls ---------- */
-function updateControls(){
-  const mp=maxPos(),p=curPos(),pos=$('#pos');pos.max=mp;pos.value=p;pos.setAttribute('aria-valuetext',S.view==='output'?`output sample n = ${p} of ${mp}`:`input sample k = ${p} of ${mp}`);if(window.__convA11y)window.__convA11y({x:S.x,h:S.h,Y,mode:S.mode,view:S.view,n:S.n,k:S.k,quiz:S.quiz,ans:S.ans});
-  $('#mConv').setAttribute('aria-pressed',S.mode==='conv');$('#mCorr').setAttribute('aria-pressed',S.mode==='corr');
-  $('#vOut').setAttribute('aria-pressed',S.view==='output');$('#vIn').setAttribute('aria-pressed',S.view==='input');
-  const N=S.x.length,M=S.h.length;
-  const kn=S.mode==='conv'?'impulse response h[n]':'target t[n]';
-  $('#lgK').textContent=kn;
-  $('#hHint').textContent=S.mode==='conv'?'Sample h[0] first. Up to 60 samples.':'Sample t[0] first. Up to 60 samples.';
-  $('#hTitle').textContent=S.mode==='conv'?'Impulse response h[n]':'Target t[n]';
-  $('#hedTitle').textContent=S.mode==='conv'?'Drag to shape h[n]':'Drag to shape t[n]';
-  $('#status').innerHTML=(S.view==='output'?`Machine at <b>n = ${S.n}</b> of 0…${mp}`:`Input sample <b>k = ${S.k}</b> of 0…${mp}`)+
-    ` · N = ${N}, M = ${M}, output length N + M − 1 = <b>${N+M-1}</b>`;
-  $('#playTxt').textContent=S.playing?'Pause':'Play';
-  $('#playIcon').innerHTML=S.playing?'<path d="M3 2h4v12H3zM9 2h4v12H9z"/>':'<path d="M4 2v12l10-6z"/>';
-  $('#bPlay').disabled=S.quiz&&S.view==='output';
-  $('#bPlay').title=$('#bPlay').disabled?'Play is off in quiz mode: answer, then step':'Play or pause (Space)';
-  $('#bBack').disabled=p<=0;$('#bFwd').disabled=p>=mp;
-  $('#oGhost').disabled=S.quiz&&S.view==='output';
-}
-function render(){drawStage();drawReadout();drawHed();updateControls()}
+  // Puts the signals into the two typing boxes.
+  function syncText() {
+    $("#xIn").value = S.x.map(plain).join(", ");
+    $("#hIn").value = S.h.map(plain).join(", ");
+  }
 
-let raf=0;
-function moveTo(p,animate){
-  p=Math.max(0,Math.min(maxPos(),p));
-  if(S.view==='output'){
-    const from=S.mpos;S.n=p;
-    if(!animate||reduceMotion||Math.abs(p-from)>1.01){S.mpos=p;render();return}
-    drawReadout();updateControls();
-    cancelAnimationFrame(raf);const t0=performance.now(),dur=Math.min(280,S.speed*0.55);
-    const f=t=>{const u=Math.min(1,(t-t0)/dur),e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;S.mpos=from+(p-from)*e;drawStage();if(u<1)raf=requestAnimationFrame(f)};
-    raf=requestAnimationFrame(f);
-  }else{S.k=p;render()}
-}
-function step(d){stop();moveTo(curPos()+d,true)}
-function stop(){S.playing=false;clearTimeout(S.timer);updateControls()}
-function tick(){if(!S.playing)return;if(curPos()>=maxPos()){stop();return}moveTo(curPos()+1,true);S.timer=setTimeout(tick,S.speed)}
-function play(){if(S.playing){stop();return}if(S.quiz&&S.view==='output')return;if(curPos()>=maxPos())moveTo(0,false);S.playing=true;updateControls();S.timer=setTimeout(tick,Math.min(350,S.speed))}
+  // After any edit, the list shows "Your own signals".
+  function markCustom() {
+    if (S.preset !== "custom") {
+      S.preset = "custom";
+      $("#preset").value = "custom";
+      $("#presetNote").innerHTML = "<b>Your own signals.</b> Pick an example from the list to start again.";
+    }
+  }
 
-function loadPreset(id){
-  const p=PRESETS.find(q=>q.id===id);stop();S.preset=id;S.x=p.x.slice();S.h=p.h.slice();S.mode=p.mode;S.n=0;S.k=0;S.mpos=0;resetQuiz();
-  $('#presetNote').innerHTML=p.note;$('#preset').value=id;syncText();$('#err').textContent='';compute();render();
-}
-function syncText(){$('#xIn').value=S.x.map(plain).join(', ');$('#hIn').value=S.h.map(plain).join(', ')}
-function markCustom(){
-  if(S.preset!=='custom'){S.preset='custom';$('#preset').value='custom';$('#presetNote').innerHTML='<b>Your own signals.</b> Pick an example from the list to start again.'}
-}
-function parseList(s){const parts=s.replace(/[\[\]()]/g,' ').replace(/−/g,'-').split(/[\s,;]+/).filter(Boolean);const v=parts.map(Number);return v.every(isFinite)?v:null}
-function applyText(){
-  const x=parseList($('#xIn').value),h=parseList($('#hIn').value),e=$('#err');
-  if(!x||!x.length){e.textContent='x[n] needs at least one number, e.g. 0, 1, 2, 1.';return}
-  if(!h||!h.length){e.textContent='h[n] needs at least one number, e.g. 1, -0.5.';return}
-  if(x.length>200){e.textContent=`x[n] has ${x.length} samples; the limit is 200.`;return}
-  if(h.length>60){e.textContent=`h[n] has ${h.length} samples; the limit is 60.`;return}
-  e.textContent='';stop();S.x=x;S.h=h;S.n=Math.min(S.n,x.length+h.length-2);S.mpos=S.n;S.k=Math.min(S.k,x.length-1);resetQuiz();markCustom();compute();render();
-}
+  // Typed list → numbers. Brackets are ignored; commas, spaces or semicolons
+  // separate; "−" counts as minus. Returns null if anything is not a number.
+  function parseList(s) {
+    const parts = s
+      .replace(/[\[\]()]/g, " ")
+      .replace(/−/g, "-")
+      .split(/[\s,;]+/)
+      .filter(Boolean);
+    const v = parts.map(Number);
+    return v.every(isFinite) ? v : null;
+  }
 
-/* ---------- dragging ---------- */
-function svgPoint(svg,e){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())}
-function snap(v){return Math.round(v*10)/10}
-$('#stage').addEventListener('pointerdown',e=>{
-  const p=svgPoint($('#stage'),e),g=S.geo;if(!g)return;
-  if(p.y<RX[0]-14||p.y>RX[1]+10)return;
-  const i=Math.round((p.x-LM)/g.cw-0.5+g.iMin);if(i<0||i>=S.x.length)return;
-  e.preventDefault();stop();S.drag={which:'x',i};$('#stage').setPointerCapture(e.pointerId);dragX(p);
-});
-function dragX(p){const s=S.sx,v=s.lo+(RX[1]-p.y)/(RX[1]-RX[0])*(s.hi-s.lo);S.x[S.drag.i]=snap(Math.max(s.lo,Math.min(s.hi,v)));resetQuiz();markCustom();compute();syncText();render()}
-$('#stage').addEventListener('touchstart',e=>{const t=e.touches[0];if(!t||!S.geo)return;
-  const p=svgPoint($('#stage'),t),g=S.geo;if(p.y<RX[0]-14||p.y>RX[1]+10)return;
-  const i=Math.round((p.x-LM)/g.cw-0.5+g.iMin);if(i>=0&&i<S.x.length)e.preventDefault()},{passive:false});
-$('#stage').addEventListener('pointermove',e=>{if(S.drag&&S.drag.which==='x')dragX(svgPoint($('#stage'),e))});
-$('#hed').addEventListener('pointerdown',e=>{
-  const p=svgPoint($('#hed'),e),g=S.hgeo;const j=Math.floor((p.x-g.l)/g.cw);if(j<0||j>=g.M)return;
-  e.preventDefault();stop();S.drag={which:'h',j};$('#hed').setPointerCapture(e.pointerId);dragH(p);
-});
-function dragH(p){const s=S.sk,g=S.hgeo,v=s.lo+(g.b-p.y)/(g.b-g.t)*(s.hi-s.lo);S.h[S.drag.j]=snap(Math.max(s.lo,Math.min(s.hi,v)));resetQuiz();markCustom();compute();syncText();render()}
-$('#hed').addEventListener('pointermove',e=>{if(S.drag&&S.drag.which==='h')dragH(svgPoint($('#hed'),e))});
-function endDrag(){if(S.drag){S.drag=null;compute();render()}}
-['pointerup','pointercancel'].forEach(t=>{$('#stage').addEventListener(t,endDrag);$('#hed').addEventListener(t,endDrag)});
+  // "Apply": checks the typed signals and uses them.
+  function applyText() {
+    const x = parseList($("#xIn").value);
+    const h = parseList($("#hIn").value);
+    const e = $("#err");
+    if (!x || !x.length) {
+      e.textContent = "x[n] needs at least one number, e.g. 0, 1, 2, 1.";
+      return;
+    }
+    if (!h || !h.length) {
+      e.textContent = "h[n] needs at least one number, e.g. 1, -0.5.";
+      return;
+    }
+    if (x.length > CONFIG.maxInputLength) {
+      e.textContent = `x[n] has ${x.length} samples; the limit is ${CONFIG.maxInputLength}.`;
+      return;
+    }
+    if (h.length > CONFIG.maxKernelLength) {
+      e.textContent = `h[n] has ${h.length} samples; the limit is ${CONFIG.maxKernelLength}.`;
+      return;
+    }
+    e.textContent = "";
+    stop();
+    S.x = x;
+    S.h = h;
+    S.n = Math.min(S.n, x.length + h.length - 2);
+    S.mpos = S.n;
+    S.k = Math.min(S.k, x.length - 1);
+    resetQuiz();
+    markCustom();
+    compute();
+    render();
+  }
 
-/* ---------- wiring ---------- */
-const sel=$('#preset');
-sel.innerHTML=PRESETS.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')+'<option value="custom" disabled>Your own signals</option>';
-sel.onchange=()=>loadPreset(sel.value);
-$('#mConv').onclick=()=>{if(S.mode==='conv')return;S.mode='conv';resetQuiz();compute();render()};
-$('#mCorr').onclick=()=>{if(S.mode==='corr')return;S.mode='corr';resetQuiz();compute();render()};
-$('#vOut').onclick=()=>{stop();S.view='output';S.mpos=S.n;render()};
-$('#vIn').onclick=()=>{stop();S.view='input';render()};
-$('#bReset').onclick=()=>{stop();moveTo(0,false)};
-$('#bBack').onclick=()=>step(-1);
-$('#bFwd').onclick=()=>step(1);
-$('#bPlay').onclick=play;
-$('#pos').oninput=e=>{const v=+e.target.value;stop();moveTo(v,false)};
-$('#speed').onchange=e=>{S.speed=+e.target.value};
-$('#oEdges').onchange=e=>{S.edges=e.target.checked;render()};
-$('#oGhost').onchange=e=>{S.ghost=e.target.checked;render()};
-$('#oQuiz').onchange=e=>{S.quiz=e.target.checked;stop();resetQuiz();render();const g=$('#guess');if(g)g.focus()};
-$('#bApply').onclick=applyText;
-$('#bRestore').onclick=()=>loadPreset(S.preset==='custom'?'smith':S.preset);
-document.addEventListener('keydown',e=>{
-  const t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT')return;
-  if(e.key==='ArrowRight'){e.preventDefault();step(1)}
-  else if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}
-  else if(e.key===' '){e.preventDefault();play()}
-  else if(e.key==='Home'){e.preventDefault();stop();moveTo(0,false)}
-});
-loadPreset('smith');
+  /* ==========================================================================
+     6. DRAGGING · edit x[n] on the machine and h[n] in the editor
+     ======================================================================== */
+
+  // Pointer position → SVG coordinates.
+  function svgPoint(svg, e) {
+    const pt = svg.createSVGPoint();
+    pt.x = e.clientX;
+    pt.y = e.clientY;
+    return pt.matrixTransform(svg.getScreenCTM().inverse());
+  }
+  // Dragged values snap to a grid (round(v·10)/10, not round(v/0.1)·0.1,
+  // which would give values like 0.30000000000000004).
+  function snap(v) {
+    return Math.round(v * CONFIG.dragStepsPerUnit) / CONFIG.dragStepsPerUnit;
+  }
+
+  // Which x[n] sample is under the point, or −1 (only inside the x row).
+  function xIndexAt(p) {
+    const g = S.geo;
+    if (p.y < RX[0] - 14 || p.y > RX[1] + 10) return -1;
+    const i = Math.round((p.x - LM) / g.cw - 0.5 + g.iMin);
+    return i >= 0 && i < S.x.length ? i : -1;
+  }
+
+  $("#stage").addEventListener("pointerdown", (e) => {
+    const p = svgPoint($("#stage"), e);
+    if (!S.geo) return;
+    const i = xIndexAt(p);
+    if (i < 0) return;
+    e.preventDefault();
+    stop();
+    S.drag = { which: "x", i };
+    $("#stage").setPointerCapture(e.pointerId);
+    dragX(p);
+  });
+  function dragX(p) {
+    const s = S.sx;
+    const v = s.lo + ((RX[1] - p.y) / (RX[1] - RX[0])) * (s.hi - s.lo);
+    S.x[S.drag.i] = snap(Math.max(s.lo, Math.min(s.hi, v)));
+    resetQuiz();
+    markCustom();
+    compute();
+    syncText();
+    render();
+  }
+  // On touch screens, stop the page scrolling when a touch starts on a dot.
+  $("#stage").addEventListener(
+    "touchstart",
+    (e) => {
+      const t = e.touches[0];
+      if (!t || !S.geo) return;
+      if (xIndexAt(svgPoint($("#stage"), t)) >= 0) e.preventDefault();
+    },
+    { passive: false },
+  );
+  $("#stage").addEventListener("pointermove", (e) => {
+    if (S.drag && S.drag.which === "x") dragX(svgPoint($("#stage"), e));
+  });
+
+  $("#hed").addEventListener("pointerdown", (e) => {
+    const p = svgPoint($("#hed"), e);
+    const g = S.hgeo;
+    const j = Math.floor((p.x - g.l) / g.cw);
+    if (j < 0 || j >= g.M) return;
+    e.preventDefault();
+    stop();
+    S.drag = { which: "h", j };
+    $("#hed").setPointerCapture(e.pointerId);
+    dragH(p);
+  });
+  function dragH(p) {
+    const s = S.sk;
+    const g = S.hgeo;
+    const v = s.lo + ((g.b - p.y) / (g.b - g.t)) * (s.hi - s.lo);
+    S.h[S.drag.j] = snap(Math.max(s.lo, Math.min(s.hi, v)));
+    resetQuiz();
+    markCustom();
+    compute();
+    syncText();
+    render();
+  }
+  $("#hed").addEventListener("pointermove", (e) => {
+    if (S.drag && S.drag.which === "h") dragH(svgPoint($("#hed"), e));
+  });
+  // At the end of a drag the axes are allowed to rescale again.
+  function endDrag() {
+    if (S.drag) {
+      S.drag = null;
+      compute();
+      render();
+    }
+  }
+  ["pointerup", "pointercancel"].forEach((t) => {
+    $("#stage").addEventListener(t, endDrag);
+    $("#hed").addEventListener(t, endDrag);
+  });
+
+  /* ==========================================================================
+     7. WIRING
+     ======================================================================== */
+  const sel = $("#preset");
+  sel.innerHTML =
+    PRESETS.map((p) => `<option value="${p.id}">${p.name}</option>`).join("") +
+    '<option value="custom" disabled>Your own signals</option>';
+  sel.onchange = () => loadPreset(sel.value);
+  $("#mConv").onclick = () => {
+    if (S.mode === "conv") return;
+    S.mode = "conv";
+    resetQuiz();
+    compute();
+    render();
+  };
+  $("#mCorr").onclick = () => {
+    if (S.mode === "corr") return;
+    S.mode = "corr";
+    resetQuiz();
+    compute();
+    render();
+  };
+  $("#vOut").onclick = () => {
+    stop();
+    S.view = "output";
+    S.mpos = S.n;
+    render();
+  };
+  $("#vIn").onclick = () => {
+    stop();
+    S.view = "input";
+    render();
+  };
+  $("#bReset").onclick = () => {
+    stop();
+    moveTo(0, false);
+  };
+  $("#bBack").onclick = () => step(-1);
+  $("#bFwd").onclick = () => step(1);
+  $("#bPlay").onclick = play;
+  $("#pos").oninput = (e) => {
+    const v = +e.target.value;
+    stop();
+    moveTo(v, false);
+  };
+  $("#speed").onchange = (e) => {
+    S.speed = +e.target.value;
+  };
+  $("#oEdges").onchange = (e) => {
+    S.edges = e.target.checked;
+    render();
+  };
+  $("#oGhost").onchange = (e) => {
+    S.ghost = e.target.checked;
+    render();
+  };
+  $("#oQuiz").onchange = (e) => {
+    S.quiz = e.target.checked;
+    stop();
+    resetQuiz();
+    render();
+    const g = $("#guess");
+    if (g) g.focus();
+  };
+  $("#bApply").onclick = applyText;
+  $("#bRestore").onclick = () => loadPreset(S.preset === "custom" ? CONFIG.startPreset : S.preset);
+
+  // Keyboard, when no control has focus: arrows step, Space plays, Home resets.
+  document.addEventListener("keydown", (e) => {
+    const t = e.target.tagName;
+    if (t === "INPUT" || t === "TEXTAREA" || t === "SELECT") return;
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      step(1);
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      step(-1);
+    } else if (e.key === " ") {
+      e.preventDefault();
+      play();
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      stop();
+      moveTo(0, false);
+    }
+  });
+
+  loadPreset(CONFIG.startPreset);
 })();
 </script>
-<script id="a11yJs">/* ---------- accessibility layer, shared by the DSP labs ----------
+<script id="a11yJs">
+/* SHARED accessibility layer, in this page's own version: the common one plus extras for this page. */
+/* ---------- accessibility layer, shared by the DSP labs ----------
    1. names, roles and keyboard: tabs, button groups, slider values, plot names
    2. plots for people who can't see them: a description of each plot, its values as a table, and keyboard reading
    3. fractions read as "a over b"; projector mode enlarges the whole page (CSS)                                   */
-(function(){
-"use strict";
-if(window.__A11Y)return;window.__A11Y=1;
-const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
-const txt=el=>(el?el.textContent:'').replace(/\s+/g,' ').trim();
-const MN='−';
-const sig=v=>{if(v===null||v===undefined||!isFinite(v))return'—';const a=Math.abs(v);let s=a!==0&&(a<1e-3||a>=1e5)?v.toExponential(2):String(+(+v).toPrecision(3));return s.replace('-',MN)};
-let uid=0;const idOf=el=>el.id||(el.id='a11y-'+(++uid));
+(function () {
+  "use strict";
+  if (window.__A11Y) return;
+  window.__A11Y = 1;
+  const $ = (s) => document.querySelector(s),
+    $$ = (s) => [...document.querySelectorAll(s)];
+  const txt = (el) => (el ? el.textContent : "").replace(/\s+/g, " ").trim();
+  const MN = "−";
+  const sig = (v) => {
+    if (v === null || v === undefined || !isFinite(v)) return "—";
+    const a = Math.abs(v);
+    let s = a !== 0 && (a < 1e-3 || a >= 1e5) ? v.toExponential(2) : String(+(+v).toPrecision(3));
+    return s.replace("-", MN);
+  };
+  let uid = 0;
+  const idOf = (el) => el.id || (el.id = "a11y-" + ++uid);
 
-/* ---------- live region ---------- */
-const live=document.createElement('div');live.id='a11yLive';live.className='sr-only';live.setAttribute('aria-live','polite');live.setAttribute('aria-atomic','true');document.body.appendChild(live);
-const say=t=>{live.textContent='';setTimeout(()=>{live.textContent=t},40)};
-const wrap=$('.wrap');if(wrap&&!wrap.getAttribute('role')&&!$('main'))wrap.setAttribute('role','main');
+  /* ---------- live region ---------- */
+  const live = document.createElement("div");
+  live.id = "a11yLive";
+  live.className = "sr-only";
+  live.setAttribute("aria-live", "polite");
+  live.setAttribute("aria-atomic", "true");
+  document.body.appendChild(live);
+  const say = (t) => {
+    live.textContent = "";
+    setTimeout(() => {
+      live.textContent = t;
+    }, 40);
+  };
+  const wrap = $(".wrap");
+  if (wrap && !wrap.getAttribute("role") && !$("main")) wrap.setAttribute("role", "main");
 
-/* ---------- 1a. tabs ---------- */
-(function(){
-  let tl=$('#tabs')||$('[role="tablist"]');if(!tl)return;
-  const tabs=[...tl.querySelectorAll('button')];if(!tabs.length)return;
-  tl.setAttribute('role','tablist');if(!tl.getAttribute('aria-label')){const h=$('h1');tl.setAttribute('aria-label','Sections of the '+(txt(h)||'lab'))}
-  tabs.forEach(b=>{b.setAttribute('role','tab');idOf(b);
-    let p=null;const v=b.dataset.v;if(v)p=document.getElementById('v'+v);
-    if(!p&&b.getAttribute('aria-controls'))p=document.getElementById(b.getAttribute('aria-controls'));
-    if(p){b.setAttribute('aria-controls',p.id);p.setAttribute('role','tabpanel');p.setAttribute('aria-labelledby',b.id)}});
-  const on=b=>b.getAttribute('aria-pressed')==='true'||b.getAttribute('aria-selected')==='true'||b.classList.contains('on')||b.classList.contains('active');
-  function sync(){let any=false;tabs.forEach(b=>{const o=b.getAttribute('aria-pressed')!==null?b.getAttribute('aria-pressed')==='true':on(b);if(o)any=true;b.setAttribute('aria-selected',String(o));b.tabIndex=o?0:-1});if(!any&&tabs[0])tabs[0].tabIndex=0}
-  new MutationObserver(sync).observe(tl,{attributes:true,subtree:true,attributeFilter:['aria-pressed','class']});sync();
-  tl.addEventListener('keydown',e=>{const i=tabs.indexOf(document.activeElement);if(i<0)return;const n=tabs.length;
-    const j=e.key==='ArrowRight'?(i+1)%n:e.key==='ArrowLeft'?(i-1+n)%n:e.key==='Home'?0:e.key==='End'?n-1:-1;
-    if(j<0)return;e.preventDefault();e.stopPropagation();tabs[j].focus();tabs[j].click()});
-})();
+  /* ---------- 1a. tabs ---------- */
+  (function () {
+    let tl = $("#tabs") || $('[role="tablist"]');
+    if (!tl) return;
+    const tabs = [...tl.querySelectorAll("button")];
+    if (!tabs.length) return;
+    tl.setAttribute("role", "tablist");
+    if (!tl.getAttribute("aria-label")) {
+      const h = $("h1");
+      tl.setAttribute("aria-label", "Sections of the " + (txt(h) || "lab"));
+    }
+    tabs.forEach((b) => {
+      b.setAttribute("role", "tab");
+      idOf(b);
+      let p = null;
+      const v = b.dataset.v;
+      if (v) p = document.getElementById("v" + v);
+      if (!p && b.getAttribute("aria-controls")) p = document.getElementById(b.getAttribute("aria-controls"));
+      if (p) {
+        b.setAttribute("aria-controls", p.id);
+        p.setAttribute("role", "tabpanel");
+        p.setAttribute("aria-labelledby", b.id);
+      }
+    });
+    const on = (b) =>
+      b.getAttribute("aria-pressed") === "true" ||
+      b.getAttribute("aria-selected") === "true" ||
+      b.classList.contains("on") ||
+      b.classList.contains("active");
+    function sync() {
+      let any = false;
+      tabs.forEach((b) => {
+        const o = b.getAttribute("aria-pressed") !== null ? b.getAttribute("aria-pressed") === "true" : on(b);
+        if (o) any = true;
+        b.setAttribute("aria-selected", String(o));
+        b.tabIndex = o ? 0 : -1;
+      });
+      if (!any && tabs[0]) tabs[0].tabIndex = 0;
+    }
+    new MutationObserver(sync).observe(tl, {
+      attributes: true,
+      subtree: true,
+      attributeFilter: ["aria-pressed", "class"],
+    });
+    sync();
+    tl.addEventListener("keydown", (e) => {
+      const i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      const n = tabs.length;
+      const j =
+        e.key === "ArrowRight"
+          ? (i + 1) % n
+          : e.key === "ArrowLeft"
+            ? (i - 1 + n) % n
+            : e.key === "Home"
+              ? 0
+              : e.key === "End"
+                ? n - 1
+                : -1;
+      if (j < 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      tabs[j].focus();
+      tabs[j].click();
+    });
+  })();
 
-/* ---------- 1b. button groups get a name ---------- */
-function nameGroups(){
-  $$('.seg,.steps').forEach(g=>{if(g.getAttribute('role')==='tablist'||g.id==='tabs')return;if(g.getAttribute('aria-label'))return;
-    g.setAttribute('role','group');
-    const f=g.closest('.field'),l=f&&f.querySelector('.lbl');let name=txt(l);
-    if(!name){const grp=g.closest('.group'),h=grp&&grp.querySelector('h2,h3');name=txt(h)}
-    if(name)g.setAttribute('aria-label',name)});
-  /* buttons that act as choices: make sure each has a pressed state screen readers can report */
-  $$('.seg button,.steps button').forEach(b=>{if(b.closest('[role="tablist"]'))return;if(b.dataset.v!==undefined&&b.getAttribute('aria-pressed')===null)b.setAttribute('aria-pressed','false')});
-}
-nameGroups();
+  /* ---------- 1b. button groups get a name ---------- */
+  function nameGroups() {
+    $$(".seg,.steps").forEach((g) => {
+      if (g.getAttribute("role") === "tablist" || g.id === "tabs") return;
+      if (g.getAttribute("aria-label")) return;
+      g.setAttribute("role", "group");
+      const f = g.closest(".field"),
+        l = f && f.querySelector(".lbl");
+      let name = txt(l);
+      if (!name) {
+        const grp = g.closest(".group"),
+          h = grp && grp.querySelector("h2,h3");
+        name = txt(h);
+      }
+      if (name) g.setAttribute("aria-label", name);
+    });
+    /* buttons that act as choices: make sure each has a pressed state screen readers can report */
+    $$(".seg button,.steps button").forEach((b) => {
+      if (b.closest('[role="tablist"]')) return;
+      if (b.dataset.v !== undefined && b.getAttribute("aria-pressed") === null) b.setAttribute("aria-pressed", "false");
+    });
+  }
+  nameGroups();
 
-/* ---------- 1c. sliders speak their value with units ---------- */
-function sliders(){
-  $$('input[type=range]').forEach(r=>{if(r.__a11y)return;r.__a11y=1;
-    let lab=r.id&&document.querySelector(`label[for="${r.id}"]`);const fl=!lab&&r.closest('.field')&&r.closest('.field').querySelector('label');
-    if(fl){lab=fl;if(!r.getAttribute('aria-label')){const t=txt(fl).replace(txt(fl.querySelector('output')),'').trim();if(t)r.setAttribute('aria-label',t)}}
-    const o=lab&&lab.querySelector('output');
-    if(lab&&!r.getAttribute('aria-label')&&!lab.textContent.trim()){const t=txt(r.closest('.field'));if(t)r.setAttribute('aria-label',t)}
-    if(!o)return;
-    const upd=()=>{const t=txt(o);if(t)r.setAttribute('aria-valuetext',t);else r.removeAttribute('aria-valuetext')};
-    new MutationObserver(upd).observe(o,{childList:true,characterData:true,subtree:true});upd()});
-}
-sliders();
+  /* ---------- 1c. sliders speak their value with units ---------- */
+  function sliders() {
+    $$("input[type=range]").forEach((r) => {
+      if (r.__a11y) return;
+      r.__a11y = 1;
+      let lab = r.id && document.querySelector(`label[for="${r.id}"]`);
+      const fl = !lab && r.closest(".field") && r.closest(".field").querySelector("label");
+      if (fl) {
+        lab = fl;
+        if (!r.getAttribute("aria-label")) {
+          const t = txt(fl)
+            .replace(txt(fl.querySelector("output")), "")
+            .trim();
+          if (t) r.setAttribute("aria-label", t);
+        }
+      }
+      const o = lab && lab.querySelector("output");
+      if (lab && !r.getAttribute("aria-label") && !lab.textContent.trim()) {
+        const t = txt(r.closest(".field"));
+        if (t) r.setAttribute("aria-label", t);
+      }
+      if (!o) return;
+      const upd = () => {
+        const t = txt(o);
+        if (t) r.setAttribute("aria-valuetext", t);
+        else r.removeAttribute("aria-valuetext");
+      };
+      new MutationObserver(upd).observe(o, { childList: true, characterData: true, subtree: true });
+      upd();
+    });
+  }
+  sliders();
 
-/* ---------- 1d. plots: a name, a hidden description and a slot for a table ---------- */
-function titleOf(cv){
-  if(cv.dataset.a11yName)return cv.dataset.a11yName;
-  const card=cv.closest('.card,.plot');let n='';
-  const t=card&&card.querySelector('.ptitle b,.ptitle strong,h3');n=txt(t);
-  const prev=cv.previousElementSibling;if(prev&&(prev.classList.contains('subl')||prev.classList.contains('ptitle'))&&prev!==(t&&t.parentElement)&&txt(prev))n+=(n?': ':'')+txt(prev);
-  if(!n){const l=cv.getAttribute('aria-label');if(l)n=l}
-  return n||'Plot'}
-const PLOTS=[];
-function setupCanvas(cv){
-  if(cv.__a11y)return;cv.__a11y=1;idOf(cv);PLOTS.push(cv);
-  if(!cv.getAttribute('role'))cv.setAttribute('role','img');
-  const d=document.createElement('p');d.id=cv.id+'-desc';d.className='sr-only';cv.after(d);
-  const tw=document.createElement('div');tw.id=cv.id+'-tbl';tw.className='a11ytw';tw.hidden=true;d.after(tw);
-  const view=cv.closest('.view,section'),info=view&&view.querySelector('.info');if(info)idOf(info);
-  cv.setAttribute('aria-describedby',d.id+(info?' '+info.id:''));
-  nameCanvas(cv);
-  const card=cv.closest('.card');if(card)new MutationObserver(()=>nameCanvas(cv)).observe(card.querySelector('.ptitle')||card,{childList:true,characterData:true,subtree:true});
-}
-function nameCanvas(cv){const n=titleOf(cv);let k='';if(cv.tabIndex>=0)k=' Use the arrow keys to read its values.';const v=n+(/[.?!]$/.test(n)?'':'.')+k;if(cv.getAttribute('aria-label')!==v)cv.setAttribute('aria-label',v)}
-$$('canvas').forEach(setupCanvas);
+  /* ---------- 1d. plots: a name, a hidden description and a slot for a table ---------- */
+  function titleOf(cv) {
+    if (cv.dataset.a11yName) return cv.dataset.a11yName;
+    const card = cv.closest(".card,.plot");
+    let n = "";
+    const t = card && card.querySelector(".ptitle b,.ptitle strong,h3");
+    n = txt(t);
+    const prev = cv.previousElementSibling;
+    if (
+      prev &&
+      (prev.classList.contains("subl") || prev.classList.contains("ptitle")) &&
+      prev !== (t && t.parentElement) &&
+      txt(prev)
+    )
+      n += (n ? ": " : "") + txt(prev);
+    if (!n) {
+      const l = cv.getAttribute("aria-label");
+      if (l) n = l;
+    }
+    return n || "Plot";
+  }
+  const PLOTS = [];
+  function setupCanvas(cv) {
+    if (cv.__a11y) return;
+    cv.__a11y = 1;
+    idOf(cv);
+    PLOTS.push(cv);
+    if (!cv.getAttribute("role")) cv.setAttribute("role", "img");
+    const d = document.createElement("p");
+    d.id = cv.id + "-desc";
+    d.className = "sr-only";
+    cv.after(d);
+    const tw = document.createElement("div");
+    tw.id = cv.id + "-tbl";
+    tw.className = "a11ytw";
+    tw.hidden = true;
+    d.after(tw);
+    const view = cv.closest(".view,section"),
+      info = view && view.querySelector(".info");
+    if (info) idOf(info);
+    cv.setAttribute("aria-describedby", d.id + (info ? " " + info.id : ""));
+    nameCanvas(cv);
+    const card = cv.closest(".card");
+    if (card)
+      new MutationObserver(() => nameCanvas(cv)).observe(card.querySelector(".ptitle") || card, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+  }
+  function nameCanvas(cv) {
+    const n = titleOf(cv);
+    let k = "";
+    if (cv.tabIndex >= 0) k = " Use the arrow keys to read its values.";
+    const v = n + (/[.?!]$/.test(n) ? "" : ".") + k;
+    if (cv.getAttribute("aria-label") !== v) cv.setAttribute("aria-label", v);
+  }
+  $$("canvas").forEach(setupCanvas);
 
-/* ---------- 2. plot data: normalise every plotting style to a few series of points ---------- */
-function seriesOf(P){
-  const out=[];const x0=P.x0,x1=P.x1;
-  (P.a11y||[]).forEach((A,j)=>{if(A.xs&&A.ys)out.push({pts:A.xs.map((x,i)=>[x,A.ys[i]]).filter(p=>isFinite(p[1])),kind:A.kind||'line',faint:false,right:false,name:A.name,__first:j===0})});if(out.length)return out;
-  const add=(pts,s,kind)=>{const q=pts.filter(p=>p&&p[1]!==null&&p[1]!==undefined&&isFinite(p[1])&&isFinite(p[0])&&p[0]>=Math.min(x0,x1)-1e-9&&p[0]<=Math.max(x0,x1)+1e-9);if(q.length)out.push({pts:q,kind,faint:!!(s.dash||(s.alpha!=null&&s.alpha<0.9)),right:!!s.right})};
-  for(const L of (P.lines||[]))add(L.xs.map((x,i)=>[x,L.ys[i]]),L,'line');
-  for(const S of (P.stems||[]))add(S.xs.map((x,i)=>[x,S.ys[i]]),S,'stem');
-  for(const s of (P.series||[])){
-    if(s.kind==='fn'&&s.fn){const n=200,pts=[];for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n;let y;try{y=s.fn(x)}catch(e){y=NaN}pts.push([x,y])}add(pts,s,'line')}
-    else if(s.kind==='xy'&&s.xs)add(s.xs.map((x,i)=>[x,s.ys[i]]),s,'line');
-    else if(s.kind==='pts'&&s.pts)add(s.pts.map(p=>[p[0],p[1]]),s,'stem');
-    else if(s.ys&&s.dx!==undefined){const pts=[];for(let i=0;i<s.ys.length;i++){const xv=(s.x0||0)+i*s.dx;if(s.mask&&!s.mask[i])continue;pts.push([s.kind==='bars'?xv+s.dx/2:xv,s.ys[i]])}add(pts,s,s.kind==='stem'||s.kind==='dots'||s.kind==='bars'?'stem':'line')}
-    else if(s.ys&&s.xs)add(s.xs.map((x,i)=>[x,s.ys[i]]),s,'line');}
-  return out}
-function mainOf(S){if(S[0]&&S[0].__first)return S[0];let best=null;for(const s of S){if(s.faint||s.right)continue;if(!best||s.pts.length>best.pts.length||(s.pts.length===best.pts.length&&s.kind==='stem'&&best.kind!=='stem'))best=s}return best||S[0]}
-const isSpec=(P,cv)=>(/frequency|hz\b|\(hz\)|cycles per|^k\b|^ω|\bω\b/i.test(P.xl||'')||/spectrum/i.test(titleOf(cv)))&&!/phase|\bt \(|time/i.test(titleOf(cv)+' '+(P.yl||'')+' '+(P.xl||''));
-function unitX(P){const m=(P.xl||'').match(/\(([^)]*)\)/);return m&&m[1].length<16?m[1]:''}
-function peaks(pts){if(pts.length<3)return pts.slice();let mx=-Infinity,mn=Infinity;for(const p of pts){mx=Math.max(mx,p[1]);mn=Math.min(mn,p[1])}
-  const srt=pts.map(p=>p[1]).sort((a,b)=>a-b),med=srt[srt.length>>1],floor=mn>=0?Math.max(mx*0.05,med*1.4):-Infinity,o=[];
-  for(let j=0;j<pts.length;j++){const y=pts[j][1],l=j?pts[j-1][1]:-Infinity,r=j<pts.length-1?pts[j+1][1]:-Infinity;if(y>=l&&y>=r&&y>floor&&(y>l||y>r))o.push(pts[j])}return o}
-function readPts(P,cv,s){
-  if(!s)return[];
-  if(s.kind==='stem'&&s.pts.length<=72)return s.pts;
-  if(isSpec(P,cv)){const pk=peaks(s.pts);if(pk.length>=2||s.kind==='stem')return pk.sort((a,b)=>b[1]-a[1]).slice(0,12).sort((a,b)=>a[0]-b[0])}
-  const n=Math.min(16,s.pts.length),o=[];for(let i=0;i<n;i++)o.push(s.pts[Math.round(i*(s.pts.length-1)/Math.max(1,n-1))]);return o}
-function describe(cv,P){
-  const t=titleOf(cv);if(P.a11yText)return t+(/[.?!]$/.test(t)?' ':'. ')+P.a11yText;const S=seriesOf(P),s=mainOf(S);if(!s)return t+'. Nothing plotted yet.';
-  let d=`${t}${/[.?!]$/.test(t)?'':'.'} Horizontal axis${P.xl?': '+P.xl:''}, from ${sig(P.x0)} to ${sig(P.x1)}.`;
-  if(S.length>1&&S.every(o=>o.name&&o.kind==='stem'&&o.pts.length<=72)){const sc=Math.max(1e-300,...S.flatMap(o=>o.pts.map(q=>Math.abs(q[1])))),nz=o=>o.pts.filter(q=>Math.abs(q[1])>sc*1e-6);
-    d+=' '+S.map(o=>{const z=nz(o);return `${o.name}: ${!z.length?'zero everywhere':z.length>10?`non-zero at ${z.length} points, largest ${sig(z.reduce((a,b)=>Math.abs(b[1])>Math.abs(a[1])?b:a)[1])}`:'non-zero at '+z.map(q=>`${sig(q[0])} (${sig(q[1])})`).join(', ')}`}).join('. ')+'.'}
-  else if(isSpec(P,cv)&&(s.kind==='stem'||peaks(s.pts).length>=2)){const pk=peaks(s.pts).sort((a,b)=>b[1]-a[1]).slice(0,5),u=unitX(P);
-    d+=pk.length?` Largest peaks: ${pk.map(p=>`${sig(p[0])}${u?' '+u:''} (height ${sig(p[1])})`).join(', ')}.`:' No clear peaks.'}
-  else if(s.kind==='stem'&&s.pts.length<=24){const sc=Math.max(1e-300,...s.pts.map(q=>Math.abs(q[1])));d+=` Values: ${s.pts.map(p=>`${sig(p[0])}: ${sig(Math.abs(p[1])<sc*1e-9?0:p[1])}`).join('; ')}.`}
-  else if(S.every(o=>o.pts.every(q=>Math.abs(q[1])<1e-9)))d+=' All values are 0.';
-  else{let mn=Infinity,mx=-Infinity,xa=0,xb=0;for(const p of s.pts){if(p[1]<mn){mn=p[1];xa=p[0]}if(p[1]>mx){mx=p[1];xb=p[0]}}
-    d+=` ${S.length>1?S.length+' traces. The main one runs':'Values run'} from ${sig(mn)} (at ${sig(xa)}) to ${sig(mx)} (at ${sig(xb)}).`}
-  if(P.yl)d+=` Vertical axis: ${P.yl}.`;return d}
-function table(cv,P){
-  if(P.a11yText)return `<p class="a11yp">${t2(P.a11yText)}</p>`;
-  const S=seriesOf(P),s=mainOf(S);if(!s)return'';const rows=readPts(P,cv,s);if(!rows.length)return'';
-  /* other series sampled at the same x positions, when they share them */
-  const extra=S.filter(o=>o!==s&&o.pts.length===s.pts.length&&o.pts.every((p,i)=>Math.abs(p[0]-s.pts[i][0])<1e-9)).slice(0,3);
-  const look=(o,x)=>{const p=o.pts.find(q=>Math.abs(q[0]-x)<1e-9);return p?p[1]:null};
-  const sc=Math.max(1e-300,...rows.map(r=>Math.abs(r[1])||0),...extra.flatMap(o=>o.pts.map(q=>Math.abs(q[1])||0))),zz=v=>v!==null&&isFinite(v)&&Math.abs(v)<sc*1e-9?0:v;
-  const u=unitX(P),hx=isSpec(P,cv)&&!(s.kind==='stem'&&s.pts.length<=72)&&(s.kind==='stem'||peaks(s.pts).length>=2)?'Peak at':(P.xl||'x');
-  return `<table class="a11yt"><caption>${t2(titleOf(cv))}</caption><thead><tr><th scope="col">${t2(hx)}${hx==='Peak at'&&u?' ('+u+')':''}</th><th scope="col">${t2(s.name||P.yl||'Value')}</th>${extra.map((o,i)=>`<th scope="col">${t2(o.name||'trace '+(i+2))}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr><td>${sig(r[0])}</td><td>${sig(zz(r[1]))}</td>${extra.map(o=>`<td>${sig(zz(look(o,r[0])))}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
-const t2=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const showT=()=>{const c=$('#a11yTbl');return c&&c.checked};
-const CAP=window.__CAP||(window.__CAP={});
-function update(id){const cv=document.getElementById(id);if(!cv)return;if(!cv.__a11y)setupCanvas(cv);const P=CAP[id];if(!P)return;
-  const d=document.getElementById(id+'-desc');if(d){const v=describe(cv,P);if(d.textContent!==v)d.textContent=v}
-  const tw=document.getElementById(id+'-tbl');if(tw){tw.hidden=!showT();if(!tw.hidden)tw.innerHTML=table(cv,P)}
-  if(!cv.__kb&&!P.a11yText){cv.__kb=1;if(cv.tabIndex<0)cv.tabIndex=0;nameCanvas(cv)}}
-const pend={};
-window.__CAPDONE=id=>{if(pend[id])return;pend[id]=setTimeout(()=>{pend[id]=0;update(id)},200)};
-Object.keys(CAP).forEach(id=>window.__CAPDONE(id));
+  /* ---------- 2. plot data: normalise every plotting style to a few series of points ---------- */
+  function seriesOf(P) {
+    const out = [];
+    const x0 = P.x0,
+      x1 = P.x1;
+    (P.a11y || []).forEach((A, j) => {
+      if (A.xs && A.ys)
+        out.push({
+          pts: A.xs.map((x, i) => [x, A.ys[i]]).filter((p) => isFinite(p[1])),
+          kind: A.kind || "line",
+          faint: false,
+          right: false,
+          name: A.name,
+          __first: j === 0,
+        });
+    });
+    if (out.length) return out;
+    const add = (pts, s, kind) => {
+      const q = pts.filter(
+        (p) =>
+          p &&
+          p[1] !== null &&
+          p[1] !== undefined &&
+          isFinite(p[1]) &&
+          isFinite(p[0]) &&
+          p[0] >= Math.min(x0, x1) - 1e-9 &&
+          p[0] <= Math.max(x0, x1) + 1e-9,
+      );
+      if (q.length)
+        out.push({ pts: q, kind, faint: !!(s.dash || (s.alpha != null && s.alpha < 0.9)), right: !!s.right });
+    };
+    for (const L of P.lines || [])
+      add(
+        L.xs.map((x, i) => [x, L.ys[i]]),
+        L,
+        "line",
+      );
+    for (const S of P.stems || [])
+      add(
+        S.xs.map((x, i) => [x, S.ys[i]]),
+        S,
+        "stem",
+      );
+    for (const s of P.series || []) {
+      if (s.kind === "fn" && s.fn) {
+        const n = 200,
+          pts = [];
+        for (let i = 0; i <= n; i++) {
+          const x = x0 + ((x1 - x0) * i) / n;
+          let y;
+          try {
+            y = s.fn(x);
+          } catch (e) {
+            y = NaN;
+          }
+          pts.push([x, y]);
+        }
+        add(pts, s, "line");
+      } else if (s.kind === "xy" && s.xs)
+        add(
+          s.xs.map((x, i) => [x, s.ys[i]]),
+          s,
+          "line",
+        );
+      else if (s.kind === "pts" && s.pts)
+        add(
+          s.pts.map((p) => [p[0], p[1]]),
+          s,
+          "stem",
+        );
+      else if (s.ys && s.dx !== undefined) {
+        const pts = [];
+        for (let i = 0; i < s.ys.length; i++) {
+          const xv = (s.x0 || 0) + i * s.dx;
+          if (s.mask && !s.mask[i]) continue;
+          pts.push([s.kind === "bars" ? xv + s.dx / 2 : xv, s.ys[i]]);
+        }
+        add(pts, s, s.kind === "stem" || s.kind === "dots" || s.kind === "bars" ? "stem" : "line");
+      } else if (s.ys && s.xs)
+        add(
+          s.xs.map((x, i) => [x, s.ys[i]]),
+          s,
+          "line",
+        );
+    }
+    return out;
+  }
+  function mainOf(S) {
+    if (S[0] && S[0].__first) return S[0];
+    let best = null;
+    for (const s of S) {
+      if (s.faint || s.right) continue;
+      if (
+        !best ||
+        s.pts.length > best.pts.length ||
+        (s.pts.length === best.pts.length && s.kind === "stem" && best.kind !== "stem")
+      )
+        best = s;
+    }
+    return best || S[0];
+  }
+  const isSpec = (P, cv) =>
+    (/frequency|hz\b|\(hz\)|cycles per|^k\b|^ω|\bω\b/i.test(P.xl || "") || /spectrum/i.test(titleOf(cv))) &&
+    !/phase|\bt \(|time/i.test(titleOf(cv) + " " + (P.yl || "") + " " + (P.xl || ""));
+  function unitX(P) {
+    const m = (P.xl || "").match(/\(([^)]*)\)/);
+    return m && m[1].length < 16 ? m[1] : "";
+  }
+  function peaks(pts) {
+    if (pts.length < 3) return pts.slice();
+    let mx = -Infinity,
+      mn = Infinity;
+    for (const p of pts) {
+      mx = Math.max(mx, p[1]);
+      mn = Math.min(mn, p[1]);
+    }
+    const srt = pts.map((p) => p[1]).sort((a, b) => a - b),
+      med = srt[srt.length >> 1],
+      floor = mn >= 0 ? Math.max(mx * 0.05, med * 1.4) : -Infinity,
+      o = [];
+    for (let j = 0; j < pts.length; j++) {
+      const y = pts[j][1],
+        l = j ? pts[j - 1][1] : -Infinity,
+        r = j < pts.length - 1 ? pts[j + 1][1] : -Infinity;
+      if (y >= l && y >= r && y > floor && (y > l || y > r)) o.push(pts[j]);
+    }
+    return o;
+  }
+  function readPts(P, cv, s) {
+    if (!s) return [];
+    if (s.kind === "stem" && s.pts.length <= 72) return s.pts;
+    if (isSpec(P, cv)) {
+      const pk = peaks(s.pts);
+      if (pk.length >= 2 || s.kind === "stem")
+        return pk
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 12)
+          .sort((a, b) => a[0] - b[0]);
+    }
+    const n = Math.min(16, s.pts.length),
+      o = [];
+    for (let i = 0; i < n; i++) o.push(s.pts[Math.round((i * (s.pts.length - 1)) / Math.max(1, n - 1))]);
+    return o;
+  }
+  function describe(cv, P) {
+    const t = titleOf(cv);
+    if (P.a11yText) return t + (/[.?!]$/.test(t) ? " " : ". ") + P.a11yText;
+    const S = seriesOf(P),
+      s = mainOf(S);
+    if (!s) return t + ". Nothing plotted yet.";
+    let d = `${t}${/[.?!]$/.test(t) ? "" : "."} Horizontal axis${P.xl ? ": " + P.xl : ""}, from ${sig(P.x0)} to ${sig(P.x1)}.`;
+    if (S.length > 1 && S.every((o) => o.name && o.kind === "stem" && o.pts.length <= 72)) {
+      const sc = Math.max(1e-300, ...S.flatMap((o) => o.pts.map((q) => Math.abs(q[1])))),
+        nz = (o) => o.pts.filter((q) => Math.abs(q[1]) > sc * 1e-6);
+      d +=
+        " " +
+        S.map((o) => {
+          const z = nz(o);
+          return `${o.name}: ${!z.length ? "zero everywhere" : z.length > 10 ? `non-zero at ${z.length} points, largest ${sig(z.reduce((a, b) => (Math.abs(b[1]) > Math.abs(a[1]) ? b : a))[1])}` : "non-zero at " + z.map((q) => `${sig(q[0])} (${sig(q[1])})`).join(", ")}`;
+        }).join(". ") +
+        ".";
+    } else if (isSpec(P, cv) && (s.kind === "stem" || peaks(s.pts).length >= 2)) {
+      const pk = peaks(s.pts)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 5),
+        u = unitX(P);
+      d += pk.length
+        ? ` Largest peaks: ${pk.map((p) => `${sig(p[0])}${u ? " " + u : ""} (height ${sig(p[1])})`).join(", ")}.`
+        : " No clear peaks.";
+    } else if (s.kind === "stem" && s.pts.length <= 24) {
+      const sc = Math.max(1e-300, ...s.pts.map((q) => Math.abs(q[1])));
+      d += ` Values: ${s.pts.map((p) => `${sig(p[0])}: ${sig(Math.abs(p[1]) < sc * 1e-9 ? 0 : p[1])}`).join("; ")}.`;
+    } else if (S.every((o) => o.pts.every((q) => Math.abs(q[1]) < 1e-9))) d += " All values are 0.";
+    else {
+      let mn = Infinity,
+        mx = -Infinity,
+        xa = 0,
+        xb = 0;
+      for (const p of s.pts) {
+        if (p[1] < mn) {
+          mn = p[1];
+          xa = p[0];
+        }
+        if (p[1] > mx) {
+          mx = p[1];
+          xb = p[0];
+        }
+      }
+      d += ` ${S.length > 1 ? S.length + " traces. The main one runs" : "Values run"} from ${sig(mn)} (at ${sig(xa)}) to ${sig(mx)} (at ${sig(xb)}).`;
+    }
+    if (P.yl) d += ` Vertical axis: ${P.yl}.`;
+    return d;
+  }
+  function table(cv, P) {
+    if (P.a11yText) return `<p class="a11yp">${t2(P.a11yText)}</p>`;
+    const S = seriesOf(P),
+      s = mainOf(S);
+    if (!s) return "";
+    const rows = readPts(P, cv, s);
+    if (!rows.length) return "";
+    /* other series sampled at the same x positions, when they share them */
+    const extra = S.filter(
+      (o) => o !== s && o.pts.length === s.pts.length && o.pts.every((p, i) => Math.abs(p[0] - s.pts[i][0]) < 1e-9),
+    ).slice(0, 3);
+    const look = (o, x) => {
+      const p = o.pts.find((q) => Math.abs(q[0] - x) < 1e-9);
+      return p ? p[1] : null;
+    };
+    const sc = Math.max(
+        1e-300,
+        ...rows.map((r) => Math.abs(r[1]) || 0),
+        ...extra.flatMap((o) => o.pts.map((q) => Math.abs(q[1]) || 0)),
+      ),
+      zz = (v) => (v !== null && isFinite(v) && Math.abs(v) < sc * 1e-9 ? 0 : v);
+    const u = unitX(P),
+      hx =
+        isSpec(P, cv) && !(s.kind === "stem" && s.pts.length <= 72) && (s.kind === "stem" || peaks(s.pts).length >= 2)
+          ? "Peak at"
+          : P.xl || "x";
+    return `<table class="a11yt"><caption>${t2(titleOf(cv))}</caption><thead><tr><th scope="col">${t2(hx)}${hx === "Peak at" && u ? " (" + u + ")" : ""}</th><th scope="col">${t2(s.name || P.yl || "Value")}</th>${extra.map((o, i) => `<th scope="col">${t2(o.name || "trace " + (i + 2))}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr><td>${sig(r[0])}</td><td>${sig(zz(r[1]))}</td>${extra.map((o) => `<td>${sig(zz(look(o, r[0])))}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  }
+  const t2 = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  const showT = () => {
+    const c = $("#a11yTbl");
+    return c && c.checked;
+  };
+  const CAP = window.__CAP || (window.__CAP = {});
+  function update(id) {
+    const cv = document.getElementById(id);
+    if (!cv) return;
+    if (!cv.__a11y) setupCanvas(cv);
+    const P = CAP[id];
+    if (!P) return;
+    const d = document.getElementById(id + "-desc");
+    if (d) {
+      const v = describe(cv, P);
+      if (d.textContent !== v) d.textContent = v;
+    }
+    const tw = document.getElementById(id + "-tbl");
+    if (tw) {
+      tw.hidden = !showT();
+      if (!tw.hidden) tw.innerHTML = table(cv, P);
+    }
+    if (!cv.__kb && !P.a11yText) {
+      cv.__kb = 1;
+      if (cv.tabIndex < 0) cv.tabIndex = 0;
+      nameCanvas(cv);
+    }
+  }
+  const pend = {};
+  window.__CAPDONE = (id) => {
+    if (pend[id]) return;
+    pend[id] = setTimeout(() => {
+      pend[id] = 0;
+      update(id);
+    }, 200);
+  };
+  Object.keys(CAP).forEach((id) => window.__CAPDONE(id));
 
-/* the table switch sits next to the projector option */
-(function(){if(!$$('canvas').length)return;const bigL=$('#big')&&$('#big').closest('label');const l=document.createElement('label');l.className='chk';l.innerHTML='<input type="checkbox" id="a11yTbl"> Show plot values as tables';
-  if(bigL)bigL.after(l);else{const t=$('.tabs')||$('header');if(t)t.after(l)}
-  $('#a11yTbl').addEventListener('change',()=>Object.keys(CAP).forEach(update))})();
+  /* the table switch sits next to the projector option */
+  (function () {
+    if (!$$("canvas").length) return;
+    const bigL = $("#big") && $("#big").closest("label");
+    const l = document.createElement("label");
+    l.className = "chk";
+    l.innerHTML = '<input type="checkbox" id="a11yTbl"> Show plot values as tables';
+    if (bigL) bigL.after(l);
+    else {
+      const t = $(".tabs") || $("header");
+      if (t) t.after(l);
+    }
+    $("#a11yTbl").addEventListener("change", () => Object.keys(CAP).forEach(update));
+  })();
 
-/* keyboard reading: arrow keys step through the values a plot shows, Page Up jumps to the largest */
-const KI=new WeakMap();
-document.addEventListener('keydown',e=>{const cv=document.activeElement;if(!cv||cv.tagName!=='CANVAS'||!CAP[cv.id])return;
-  if(!['ArrowRight','ArrowLeft','Home','End','PageUp','PageDown'].includes(e.key))return;
-  const P=CAP[cv.id],s=mainOf(seriesOf(P)),pts=readPts(P,cv,s);if(!pts.length)return;
-  let i=KI.has(cv)?KI.get(cv):-1;
-  if(e.key==='ArrowRight')i=Math.min(pts.length-1,i+1);else if(e.key==='ArrowLeft')i=Math.max(0,i<0?0:i-1);else if(e.key==='Home')i=0;else if(e.key==='End')i=pts.length-1;
-  else{let b=0;pts.forEach((p,j)=>{if(Math.abs(p[1])>Math.abs(pts[b][1]))b=j});i=b}
-  e.preventDefault();e.stopPropagation();KI.set(cv,i);const p=pts[i],u=unitX(P);
-  say(`${P.xl?P.xl.replace(/\s*\([^)]*\)/,'')+' ':''}${sig(p[0])}${u?' '+u:''}: ${sig(p[1])}. ${i+1} of ${pts.length}.`)},true);
-document.addEventListener('focusout',e=>{if(e.target&&e.target.tagName==='CANVAS')KI.delete(e.target)});
+  /* keyboard reading: arrow keys step through the values a plot shows, Page Up jumps to the largest */
+  const KI = new WeakMap();
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      const cv = document.activeElement;
+      if (!cv || cv.tagName !== "CANVAS" || !CAP[cv.id]) return;
+      if (!["ArrowRight", "ArrowLeft", "Home", "End", "PageUp", "PageDown"].includes(e.key)) return;
+      const P = CAP[cv.id],
+        s = mainOf(seriesOf(P)),
+        pts = readPts(P, cv, s);
+      if (!pts.length) return;
+      let i = KI.has(cv) ? KI.get(cv) : -1;
+      if (e.key === "ArrowRight") i = Math.min(pts.length - 1, i + 1);
+      else if (e.key === "ArrowLeft") i = Math.max(0, i < 0 ? 0 : i - 1);
+      else if (e.key === "Home") i = 0;
+      else if (e.key === "End") i = pts.length - 1;
+      else {
+        let b = 0;
+        pts.forEach((p, j) => {
+          if (Math.abs(p[1]) > Math.abs(pts[b][1])) b = j;
+        });
+        i = b;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      KI.set(cv, i);
+      const p = pts[i],
+        u = unitX(P);
+      say(
+        `${P.xl ? P.xl.replace(/\s*\([^)]*\)/, "") + " " : ""}${sig(p[0])}${u ? " " + u : ""}: ${sig(p[1])}. ${i + 1} of ${pts.length}.`,
+      );
+    },
+    true,
+  );
+  document.addEventListener("focusout", (e) => {
+    if (e.target && e.target.tagName === "CANVAS") KI.delete(e.target);
+  });
 
-/* ---------- 3. fractions are read as "a over b" ---------- */
-function fracs(root){(root.querySelectorAll?[...root.querySelectorAll('.frac')]:[]).forEach(f=>{const s=f.children;if(s.length<2)return;
-  const v=`${txt(s[0])} over ${txt(s[1])}`;if(f.getAttribute('aria-label')!==v){f.setAttribute('role','math');f.setAttribute('aria-label',v)}})}
-fracs(document);
+  /* ---------- 3. fractions are read as "a over b" ---------- */
+  function fracs(root) {
+    (root.querySelectorAll ? [...root.querySelectorAll(".frac")] : []).forEach((f) => {
+      const s = f.children;
+      if (s.length < 2) return;
+      const v = `${txt(s[0])} over ${txt(s[1])}`;
+      if (f.getAttribute("aria-label") !== v) {
+        f.setAttribute("role", "math");
+        f.setAttribute("aria-label", v);
+      }
+    });
+  }
+  fracs(document);
 
-/* ---------- announce the explanation once the student stops changing things ---------- */
-let timer=0,last='';const born=performance.now();
-function watchInfo(el){if(el.__a11yw)return;el.__a11yw=1;new MutationObserver(()=>{if(performance.now()-born<2500)return;const v=el.closest('.view');if(v&&v.hidden)return;if(el.offsetParent===null)return;
-  clearTimeout(timer);timer=setTimeout(()=>{const t=txt(el);if(t&&t!==last){last=t;say(t)}},1500)}).observe(el,{childList:true,characterData:true,subtree:true})}
-$$('.info').forEach(watchInfo);
-$$('#tabs button,[role="tab"]').forEach(b=>b.addEventListener('click',()=>{last=''}));
+  /* ---------- announce the explanation once the student stops changing things ---------- */
+  let timer = 0,
+    last = "";
+  const born = performance.now();
+  function watchInfo(el) {
+    if (el.__a11yw) return;
+    el.__a11yw = 1;
+    new MutationObserver(() => {
+      if (performance.now() - born < 2500) return;
+      const v = el.closest(".view");
+      if (v && v.hidden) return;
+      if (el.offsetParent === null) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        const t = txt(el);
+        if (t && t !== last) {
+          last = t;
+          say(t);
+        }
+      }, 1500);
+    }).observe(el, { childList: true, characterData: true, subtree: true });
+  }
+  $$(".info").forEach(watchInfo);
+  $$('#tabs button,[role="tab"]').forEach((b) =>
+    b.addEventListener("click", () => {
+      last = "";
+    }),
+  );
 
-/* ---------- keep up with anything added later ---------- */
-new MutationObserver(ms=>{let c=false,f=false;for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1)continue;if(n.tagName==='CANVAS'||n.querySelector&&n.querySelector('canvas'))c=true;if(n.classList&&n.classList.contains('frac')||n.querySelector&&n.querySelector('.frac'))f=true;if(n.classList&&n.classList.contains('info'))watchInfo(n)}
-  if(c)$$('canvas').forEach(setupCanvas);if(f)fracs(document);if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1&&(n.matches&&n.matches('input[type=range]')||n.querySelector&&n.querySelector('input[type=range],.seg,.steps'))))){sliders();nameGroups()}}).observe(document.body,{childList:true,subtree:true});
-setInterval(()=>{sliders();nameGroups()},2000);
+  /* ---------- keep up with anything added later ---------- */
+  new MutationObserver((ms) => {
+    let c = false,
+      f = false;
+    for (const m of ms)
+      for (const n of m.addedNodes) {
+        if (n.nodeType !== 1) continue;
+        if (n.tagName === "CANVAS" || (n.querySelector && n.querySelector("canvas"))) c = true;
+        if ((n.classList && n.classList.contains("frac")) || (n.querySelector && n.querySelector(".frac"))) f = true;
+        if (n.classList && n.classList.contains("info")) watchInfo(n);
+      }
+    if (c) $$("canvas").forEach(setupCanvas);
+    if (f) fracs(document);
+    if (
+      ms.some((m) =>
+        [...m.addedNodes].some(
+          (n) =>
+            n.nodeType === 1 &&
+            ((n.matches && n.matches("input[type=range]")) ||
+              (n.querySelector && n.querySelector("input[type=range],.seg,.steps"))),
+        ),
+      )
+    ) {
+      sliders();
+      nameGroups();
+    }
+  }).observe(document.body, { childList: true, subtree: true });
+  setInterval(() => {
+    sliders();
+    nameGroups();
+  }, 2000);
 })();
 
 /* Convolution Machine: describe the machine in words and announce each output sample */
-(function(){
-const $=s=>document.querySelector(s);const f=v=>String(+(+v).toFixed(3)).replace('-','−');const L=a=>a.map(f).join(', ');
-const live=document.getElementById('a11yLive');let lastKey='';
-const desc=document.createElement('p');desc.id='stageDesc';desc.className='sr-only';const st=$('#stage');if(st){st.after(desc);st.setAttribute('aria-describedby','stageDesc')}
-window.__convA11y=function(o){
-  const K=o.mode==='conv'?'impulse response h':'target t';
-  let t=`Input x: ${L(o.x)}. ${K[0].toUpperCase()+K.slice(1)}: ${L(o.h)}. `;
-  if(o.view==='output'){const hide=o.quiz&&!o.ans[o.n];t+=`The machine is at output sample n = ${o.n}${hide?'; its value is hidden until you answer':`, y[${o.n}] = ${f(o.Y[o.n])}`}. Output so far: ${L(o.Y.slice(0,o.n+1).map((v,i)=>o.quiz&&!o.ans[i]&&i===o.n?NaN:v)).replace(/NaN/g,'?')}.`}
-  else{t+=`Input sample x[${o.k}] = ${f(o.x[o.k])} sends a scaled, shifted copy of ${o.mode==='conv'?'h':'t'} into the output, starting at n = ${o.k}. Full output: ${L(o.Y)}.`}
-  desc.textContent=t;
-  const key=o.view+o.mode+o.n+'/'+o.k+(o.quiz&&!o.ans[o.n]?'q':'');
-  if(key!==lastKey&&live){const first=!lastKey;lastKey=key;if(first)return;const m=o.view==='output'?(o.quiz&&!o.ans[o.n]?`n = ${o.n}. Predict y[${o.n}].`:`y[${o.n}] = ${f(o.Y[o.n])}`):`k = ${o.k}: x[${o.k}] = ${f(o.x[o.k])}`;
-    clearTimeout(window.__convT);window.__convT=setTimeout(()=>{live.textContent='';setTimeout(()=>{live.textContent=m},40)},350)}};
+(function () {
+  const $ = (s) => document.querySelector(s);
+  const f = (v) => String(+(+v).toFixed(3)).replace("-", "−");
+  const L = (a) => a.map(f).join(", ");
+  const live = document.getElementById("a11yLive");
+  let lastKey = "";
+  const desc = document.createElement("p");
+  desc.id = "stageDesc";
+  desc.className = "sr-only";
+  const st = $("#stage");
+  if (st) {
+    st.after(desc);
+    st.setAttribute("aria-describedby", "stageDesc");
+  }
+  window.__convA11y = function (o) {
+    const K = o.mode === "conv" ? "impulse response h" : "target t";
+    let t = `Input x: ${L(o.x)}. ${K[0].toUpperCase() + K.slice(1)}: ${L(o.h)}. `;
+    if (o.view === "output") {
+      const hide = o.quiz && !o.ans[o.n];
+      t += `The machine is at output sample n = ${o.n}${hide ? "; its value is hidden until you answer" : `, y[${o.n}] = ${f(o.Y[o.n])}`}. Output so far: ${L(o.Y.slice(0, o.n + 1).map((v, i) => (o.quiz && !o.ans[i] && i === o.n ? NaN : v))).replace(/NaN/g, "?")}.`;
+    } else {
+      t += `Input sample x[${o.k}] = ${f(o.x[o.k])} sends a scaled, shifted copy of ${o.mode === "conv" ? "h" : "t"} into the output, starting at n = ${o.k}. Full output: ${L(o.Y)}.`;
+    }
+    desc.textContent = t;
+    const key = o.view + o.mode + o.n + "/" + o.k + (o.quiz && !o.ans[o.n] ? "q" : "");
+    if (key !== lastKey && live) {
+      const first = !lastKey;
+      lastKey = key;
+      if (first) return;
+      const m =
+        o.view === "output"
+          ? o.quiz && !o.ans[o.n]
+            ? `n = ${o.n}. Predict y[${o.n}].`
+            : `y[${o.n}] = ${f(o.Y[o.n])}`
+          : `k = ${o.k}: x[${o.k}] = ${f(o.x[o.k])}`;
+      clearTimeout(window.__convT);
+      window.__convT = setTimeout(() => {
+        live.textContent = "";
+        setTimeout(() => {
+          live.textContent = m;
+        }, 40);
+      }, 350);
+    }
+  };
 })();
-setTimeout(()=>{const p=document.querySelector('#pos');if(p)p.dispatchEvent(new Event('input',{bubbles:true}))},50);
+setTimeout(() => {
+  const p = document.querySelector("#pos");
+  if (p) p.dispatchEvent(new Event("input", { bubbles: true }));
+}, 50);
 </script>
-<script id="sliderFocus">/* Safari on a Mac does not focus a slider when it is clicked, so the arrow keys did nothing.
+<script id="sliderFocus">
+/* SHARED: this block is the same in every DSP lab page. Change it in all of them, or none. */
+/* Safari on a Mac does not focus a slider when it is clicked, so the arrow keys did nothing.
    1) focus the slider once the click is over (Safari clears focus on mousedown, so earlier is too soon);
    2) if it still has no focus, step the last-clicked slider ourselves. Chrome already focuses it, so (2) never runs there. */
-(function(){let last=null;
-const isR=t=>t&&t.matches&&t.matches('input[type=range]');
-document.addEventListener('pointerdown',e=>{last=isR(e.target)?e.target:null},true);
-const foc=e=>{const t=e.target;if(isR(t)&&document.activeElement!==t)t.focus({preventScroll:true})};
-document.addEventListener('pointerup',foc,true);document.addEventListener('click',foc,true);
-document.addEventListener('keydown',e=>{const s=last;if(!s||!s.isConnected||s.disabled||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;
-  const a=document.activeElement;if(a===s)return;
-  if(a&&a!==document.body&&a.matches&&a.matches('input,textarea,select,[contenteditable],[tabindex]:not([tabindex="-1"])'))return;
-  const k=e.key,lo=+s.min||0,hi=s.max===''?100:+s.max,v0=+s.value;let n;
-  if(k==='ArrowRight'||k==='ArrowUp')n=1;else if(k==='ArrowLeft'||k==='ArrowDown')n=-1;else if(k==='PageUp')n=10;else if(k==='PageDown')n=-10;
-  else if(k==='Home'){s.value=lo}else if(k==='End'){s.value=hi}else return;
-  e.preventDefault();e.stopPropagation();if(n>0)s.stepUp(n);else if(n<0)s.stepDown(-n);
-  if(+s.value!==v0){s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}))}},true);
-})();</script>
+(function () {
+  let last = null;
+  const isR = (t) => t && t.matches && t.matches("input[type=range]");
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      last = isR(e.target) ? e.target : null;
+    },
+    true,
+  );
+  const foc = (e) => {
+    const t = e.target;
+    if (isR(t) && document.activeElement !== t) t.focus({ preventScroll: true });
+  };
+  document.addEventListener("pointerup", foc, true);
+  document.addEventListener("click", foc, true);
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      const s = last;
+      if (!s || !s.isConnected || s.disabled || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      const a = document.activeElement;
+      if (a === s) return;
+      if (
+        a &&
+        a !== document.body &&
+        a.matches &&
+        a.matches('input,textarea,select,[contenteditable],[tabindex]:not([tabindex="-1"])')
+      )
+        return;
+      const k = e.key,
+        lo = +s.min || 0,
+        hi = s.max === "" ? 100 : +s.max,
+        v0 = +s.value;
+      let n;
+      if (k === "ArrowRight" || k === "ArrowUp") n = 1;
+      else if (k === "ArrowLeft" || k === "ArrowDown") n = -1;
+      else if (k === "PageUp") n = 10;
+      else if (k === "PageDown") n = -10;
+      else if (k === "Home") {
+        s.value = lo;
+      } else if (k === "End") {
+        s.value = hi;
+      } else return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (n > 0) s.stepUp(n);
+      else if (n < 0) s.stepDown(-n);
+      if (+s.value !== v0) {
+        s.dispatchEvent(new Event("input", { bubbles: true }));
+        s.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    },
+    true,
+  );
+})();
+</script>
 
 <script>
+/* SHARED: this block is the same in every DSP lab page. Change it in all of them, or none. */
 /* Apple Pencil on sliders. iPadOS Scribble treats pencil strokes as handwriting, so the native slider never sees the drag.
    For pen input only, cancel the default (which stops Scribble) and move the slider here instead. Finger and mouse are untouched. */
-(()=>{const R=t=>t&&t.closest?t.closest('input[type=range]'):null;let act=null;
-const num=(v,d)=>v===''||isNaN(+v)?d:+v;
-function setFrom(r,x){const b=r.getBoundingClientRect();if(!b.width)return;const min=num(r.min,0),max=num(r.max,100),st=r.step==='any'?0:num(r.step,1);
-  const th=Math.min(b.height,22)/2;let f=(x-b.left-th)/Math.max(1,b.width-2*th);f=Math.max(0,Math.min(1,f));
-  let v=min+f*(max-min);if(st>0)v=min+Math.round((v-min)/st)*st;v=Math.max(min,Math.min(max,v));
-  const s=String(+v.toFixed(10));if(r.value!==s){r.value=s;r.dispatchEvent(new Event('input',{bubbles:true}))}}
-document.addEventListener('pointerdown',e=>{if(e.pointerType!=='pen')return;const r=R(e.target);if(!r||r.disabled)return;
-  e.preventDefault();act={r,id:e.pointerId,v:r.value};try{r.setPointerCapture(e.pointerId)}catch(_){}
-  try{r.focus({preventScroll:true})}catch(_){r.focus()}setFrom(r,e.clientX)},{capture:true,passive:false});
-document.addEventListener('pointermove',e=>{if(!act||e.pointerId!==act.id)return;e.preventDefault();setFrom(act.r,e.clientX)},{capture:true,passive:false});
-const end=e=>{if(!act||e.pointerId!==act.id)return;const a=act;act=null;try{a.r.releasePointerCapture(e.pointerId)}catch(_){}
-  if(a.r.value!==a.v)a.r.dispatchEvent(new Event('change',{bubbles:true}))};
-document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
-const stylus=e=>{const t=e.touches&&e.touches[0];return t&&t.touchType==='stylus'};
-document.addEventListener('touchstart',e=>{if(stylus(e)&&R(e.target))e.preventDefault()},{capture:true,passive:false});
-document.addEventListener('touchmove',e=>{if(act&&stylus(e))e.preventDefault()},{capture:true,passive:false});
+(() => {
+  const R = (t) => (t && t.closest ? t.closest("input[type=range]") : null);
+  let act = null;
+  const num = (v, d) => (v === "" || isNaN(+v) ? d : +v);
+  function setFrom(r, x) {
+    const b = r.getBoundingClientRect();
+    if (!b.width) return;
+    const min = num(r.min, 0),
+      max = num(r.max, 100),
+      st = r.step === "any" ? 0 : num(r.step, 1);
+    const th = Math.min(b.height, 22) / 2;
+    let f = (x - b.left - th) / Math.max(1, b.width - 2 * th);
+    f = Math.max(0, Math.min(1, f));
+    let v = min + f * (max - min);
+    if (st > 0) v = min + Math.round((v - min) / st) * st;
+    v = Math.max(min, Math.min(max, v));
+    const s = String(+v.toFixed(10));
+    if (r.value !== s) {
+      r.value = s;
+      r.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  }
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (e.pointerType !== "pen") return;
+      const r = R(e.target);
+      if (!r || r.disabled) return;
+      e.preventDefault();
+      act = { r, id: e.pointerId, v: r.value };
+      try {
+        r.setPointerCapture(e.pointerId);
+      } catch (_) {}
+      try {
+        r.focus({ preventScroll: true });
+      } catch (_) {
+        r.focus();
+      }
+      setFrom(r, e.clientX);
+    },
+    { capture: true, passive: false },
+  );
+  document.addEventListener(
+    "pointermove",
+    (e) => {
+      if (!act || e.pointerId !== act.id) return;
+      e.preventDefault();
+      setFrom(act.r, e.clientX);
+    },
+    { capture: true, passive: false },
+  );
+  const end = (e) => {
+    if (!act || e.pointerId !== act.id) return;
+    const a = act;
+    act = null;
+    try {
+      a.r.releasePointerCapture(e.pointerId);
+    } catch (_) {}
+    if (a.r.value !== a.v) a.r.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  document.addEventListener("pointerup", end, true);
+  document.addEventListener("pointercancel", end, true);
+  const stylus = (e) => {
+    const t = e.touches && e.touches[0];
+    return t && t.touchType === "stylus";
+  };
+  document.addEventListener(
+    "touchstart",
+    (e) => {
+      if (stylus(e) && R(e.target)) e.preventDefault();
+    },
+    { capture: true, passive: false },
+  );
+  document.addEventListener(
+    "touchmove",
+    (e) => {
+      if (act && stylus(e)) e.preventDefault();
+    },
+    { capture: true, passive: false },
+  );
 })();
 </script></body></html>
