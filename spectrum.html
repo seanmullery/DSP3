@@ -1861,12 +1861,18 @@ if (!window.CAPF)
         if (REC.T.some((t) => Math.abs(t.fs - f) < 3 * df)) continue;
         ks.push(k);
       }
-      let mu = 0;
-      let sd = 0;
-      for (const k of ks) mu += sp.avg[k];
-      mu /= Math.max(1, ks.length);
-      for (const k of ks) sd += (sp.avg[k] - mu) ** 2;
-      sd = Math.sqrt(sd / Math.max(1, ks.length));
+      // ripple = standard deviation / mean of the spectrum in that band, as a percentage
+      const ripple = (arr) => {
+        let mu = 0;
+        let sd = 0;
+        for (const k of ks) mu += arr[k];
+        mu /= Math.max(1, ks.length);
+        for (const k of ks) sd += (arr[k] - mu) ** 2;
+        sd = Math.sqrt(sd / Math.max(1, ks.length));
+        return (100 * sd) / mu;
+      };
+      const rip = ripple(sp.avg); // measured, from the averaged spectrum
+      const rip1 = ripple(sp.first); // one segment (the first), as "Show one segment's spectrum too" draws it
       $("#stats").innerHTML =
         stat("Blade-pass frequency", `${f2(bpf)} Hz`, "", `= ${S.bl} blades × ${f2(fr)} rev/s`) +
         stat("Frequency resolution", `${f2(df)} Hz`, "", `= 160 Hz / ${N} samples`) +
@@ -1874,9 +1880,9 @@ if (!window.CAPF)
         stat("Data used, segments × samples", `${sp.M} × ${N}`, "", `= ${f2((sp.M * N) / FS)} s`) +
         stat(
           "Noise ripple",
-          `${((100 * sd) / mu).toFixed(0)} %`,
+          `${rip.toFixed(0)} %`,
           sp.M >= 50 ? "ok" : "",
-          `(divided by ${MM.sqrt(sp.M)} = ${f2(Math.sqrt(sp.M))})`,
+          `expected: ${rip1.toFixed(0)} % divided by ${MM.sqrt(sp.M)} = ${(rip1.toFixed(0) / Math.sqrt(sp.M)).toFixed(1)} %`,
         );
 
       // explanation
