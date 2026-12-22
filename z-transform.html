@@ -381,9 +381,9 @@ body.big canvas.tall {
   overflow-wrap: anywhere;
 }
 .stat .v small {
-  font-size: 0.75rem;
-  color: var(--muted);
-  font-weight: 400;
+  font-size: 1em;
+  color: inherit;
+  font-weight: inherit;
 }
 .stat.warn .v {
   color: var(--warn);
@@ -1034,8 +1034,183 @@ canvas.tap {
   grid-row: auto;
   padding-top: 2px;
 }
+/* two cards side by side (one above the other on a narrow screen) */
+.row2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+@media (max-width: 900px) {
+  .row2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* ---------- readings: every value at full size, its label above it, and any explanation beside it ---------- */
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.stats .stat {
+  flex: 1 1 128px;
+  min-width: 128px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+}
+.stat .k {
+  flex-basis: 100%;
+  font-size: 0.78rem;
+  text-transform: none;
+  letter-spacing: 0;
+  line-height: 1.25;
+  margin-bottom: 2px;
+}
+.stat .v {
+  white-space: nowrap;
+}
+.stat .v2 {
+  font-size: 0.92rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+/* the two display options, one above the other, beside the tabs */
+.opts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+/* ==========================================================================
+   SCREEN LAYOUT (laptop and iPad landscape, 901 px and wider)
+   Each tab fills the screen below the tabs: the controls on the left and the
+   graphs on the right scroll on their own, so the header never moves. Each
+   .fit group is one screen tall; its cards share the height (flex), cards
+   marked .auto keep their natural height. --viewH and --fitH are set by the
+   script (LAYOUT).
+   With Large text the cards keep their own heights and the graphs column
+   simply scrolls (the larger text does not fit one screen).
+   ========================================================================== */
+@media (min-width: 901px) {
+  .view {
+    height: var(--viewH, auto);
+  }
+  .view > .ctl {
+    position: static;
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .view > .plots {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 14px;
+  }
+  body:not(.big) .fit {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: var(--fitH, auto);
+    min-height: 280px;
+    flex: none;
+  }
+  body:not(.big) .fit > .card,
+  body:not(.big) .fit .row2 > .card {
+    display: flex;
+    flex-direction: column;
+    min-height: auto; /* never smaller than its titles and its smallest graphs */
+    flex: 1 1 0;
+  }
+  body:not(.big) .fit > .auto,
+  body:not(.big) .fit > .card.auto,
+  body:not(.big) .fit > .info {
+    flex: none;
+  }
+  body:not(.big) .fit .row2 {
+    display: flex;
+    gap: 14px;
+    flex: 1 1 0;
+    min-height: auto;
+  }
+  body:not(.big) .fit .row2 > .card {
+    min-width: 0;
+  }
+  body:not(.big) .fit .row2 > .card.auto {
+    flex: none;
+  }
+  body:not(.big) .fit canvas {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 70px;
+  }
+}
+@media (min-width: 901px) {
+  body:not(.big) .view .fit canvas {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 70px;
+    aspect-ratio: auto;
+  }
+  /* the planes take the larger share of the height */
+  body:not(.big) .fit .row2.planes {
+    flex-grow: 1.6;
+  }
+  /* working that grows step by step: it scrolls itself to the newest step */
+  body:not(.big) .fit .card.work {
+    overflow: auto;
+    display: block;
+  }
+  /* graphs and working side by side; the graphs share their column's height */
+  body:not(.big) .fit .row2.wk,
+  body:not(.big) .fit .row2.wk > .card.work {
+    min-height: 0;
+  }
+  body:not(.big) .fit .row2.wk > .card.work {
+    flex: 1.25 1 0;
+  }
+  body:not(.big) .fit .gcol {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  body:not(.big) .fit .gcol > .card {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+  }
+  body:not(.big) .fit .gcol > .card.auto {
+    flex: none;
+  }
+  /* frequency response: the equation smaller, so the gain and phase graphs keep a readable height */
+  body:not(.big) #v6 .fit #fExp {
+    font-size: 1.3rem !important;
+  }
+  body:not(.big) #v6 .fit .row2.planes {
+    flex-grow: 1.25;
+  }
+  body:not(.big) #v6 .fit .row2:not(.planes) canvas {
+    min-height: 112px;
+  }
+  body:not(.big) .fit > .card.stats {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  body:not(.big) .fit .card.work > .ptitle {
+    position: sticky;
+    top: -14px;
+    background: var(--panel);
+    z-index: 1;
+  }
+  body:not(.big) .fit [hidden] {
+    display: none !important;
+  }
+}
 </style>
 <style id="a11yCss">
+/* SHARED: this block is the same in every DSP lab page. Change it in all of them, or none. */
 /* SHARED: this block is the same in every DSP lab page. Change it in all of them, or none. */
 /* accessibility layer */
 .sr-only {
@@ -1182,8 +1357,8 @@ body.big .home-btn {
     <div class="sub" id="sub">Digital Signal Processing 302 · Lectures 3–4: the z-transform and the z-plane.</div>
   </header>
   <div class="tabs"><div class="seg big" id="tabs">
-    <button data-v="1" aria-pressed="true">1 · Sequence ↔ X(z)</button><button data-v="2">2 · Closed form</button><button data-v="3">3 · Transfer function</button><button data-v="4">4 · s-plane → z-plane</button><button data-v="5">5 · Poles → signal</button><button data-v="6">6 · Frequency response</button></div>
-    <label class="chk"><input type="checkbox" id="big"> Large text for the projector</label></div>
+    <button data-v="1" aria-pressed="true">1. Sequence ↔ X(z)</button><button data-v="2">2. Closed form</button><button data-v="3">3. Transfer function</button><button data-v="4">4. s-plane → z-plane</button><button data-v="5">5. Poles → signal</button><button data-v="6">6. Frequency response</button></div>
+    <div class="opts"><label class="chk"><input type="checkbox" id="big"> Large text for the projector</label></div></div>
 
   <!-- ============ 1 ============ -->
   <section class="view" id="v1">
@@ -1202,13 +1377,14 @@ body.big .home-btn {
       <div class="group"><h2>Step through</h2>
         <div class="steprow"><button class="btn" id="aPrev">◀ Back</button><button class="btn" id="aNext">Next term ▶</button><button class="btn" id="aAll">Show all</button></div>
         <h2 style="margin-top:6px">Delay it</h2>
-        <div class="steprow"><button class="btn" id="aDel">× z⁻¹ (delay by one)</button><button class="btn" id="aAdv">÷ z⁻¹ (undo)</button></div>
+        <div class="steprow"><button class="btn" id="aDel">× z⁻¹ (delay by one)</button><button class="btn" id="aAdv">divide by z⁻¹ (undo)</button></div>
         <p class="hint warnt" id="aErr" hidden></p>
       </div>
     </div>
-    <div class="plots">
-      <div class="card"><div class="bigexp" id="aExp"></div><div class="solve" id="aSeqTxt"></div></div>
+    <div class="plots"><div class="fit">
+      <div class="card auto"><div class="bigexp" id="aExp"></div><div class="solve" id="aSeqTxt"></div></div>
       <div class="card plot"><div class="ptitle"><b>x[n], with the term each sample becomes</b></div><canvas id="aC" class="tall"></canvas></div>
+    </div>
       <p class="info" id="aInfo"></p>
     </div>
   </section>
@@ -1227,10 +1403,13 @@ body.big .home-btn {
         <div class="steprow"><button class="btn" id="bPrev">◀ Back</button><button class="btn" id="bNext">Next step ▶</button><button class="btn" id="bAll">Show 8 steps</button></div>
       </div>
     </div>
-    <div class="plots">
-      <div class="card"><div class="bigexp" id="bExp" style="font-size:clamp(1.2rem,3vw,1.9rem)"></div><div class="solve" id="bOpen"></div></div>
-      <div class="card plot"><div class="ptitle"><b>The sequence the open form describes</b></div><canvas id="bC"></canvas></div>
-      <div class="card"><div class="ptitle"><b>Divide the bottom into the top</b><span>each step takes one more term of the answer</span></div><div class="ldiv" id="bDiv"></div></div>
+    <div class="plots"><div class="fit">
+      <div class="card auto"><div class="bigexp" id="bExp" style="font-size:clamp(1.2rem,3vw,1.9rem)"></div><div class="solve" id="bOpen"></div></div>
+      <div class="row2 wk">
+        <div class="card plot"><div class="ptitle"><b>The sequence the open form describes</b></div><canvas id="bC"></canvas></div>
+        <div class="card work follow"><div class="ptitle"><b>Divide the bottom into the top</b><span>each step takes one more term of the answer</span></div><div class="ldiv" id="bDiv"></div></div>
+      </div>
+    </div>
       <p class="info" id="bInfo"></p>
     </div>
   </section>
@@ -1259,13 +1438,16 @@ body.big .home-btn {
         <p class="hint warnt" id="cErr" hidden></p>
       </div>
     </div>
-    <div class="plots">
-      <div class="card"><div class="bigexp" id="cExp" style="font-size:clamp(1.1rem,2.6vw,1.7rem)"></div></div>
-      <div class="card"><div class="ptitle"><b id="cWT">Working</b></div><div class="ldiv" id="cWork"></div></div>
-      <div class="row2b">
-        <div class="card plot"><div class="ptitle"><b>Input x[n]</b></div><canvas id="cCx" class="half"></canvas></div>
-        <div class="card plot"><div class="ptitle"><b id="cYT">Output y[n]</b></div><canvas id="cCy" class="half"></canvas></div>
+    <div class="plots"><div class="fit">
+      <div class="card auto"><div class="bigexp" id="cExp" style="font-size:clamp(1.1rem,2.6vw,1.7rem)"></div></div>
+      <div class="row2 wk">
+        <div class="card work follow"><div class="ptitle"><b id="cWT">Working</b></div><div class="ldiv" id="cWork"></div></div>
+        <div class="gcol">
+          <div class="card plot"><div class="ptitle"><b>Input x[n]</b></div><canvas id="cCx" class="half"></canvas></div>
+          <div class="card plot"><div class="ptitle"><b id="cYT">Output y[n]</b></div><canvas id="cCy" class="half"></canvas></div>
+        </div>
       </div>
+    </div>
       <p class="info" id="cInfo"></p>
     </div>
   </section>
@@ -1281,13 +1463,14 @@ body.big .home-btn {
         <p class="hint">Drag the point in either plane. Frequencies on the s-plane are in multiples of fs, so the presets work at any fs.</p>
       </div>
     </div>
-    <div class="plots">
-      <div class="card stats" id="dStats"></div>
-      <div class="row2b">
+    <div class="plots"><div class="fit">
+      <div class="card stats auto" id="dStats"></div>
+      <div class="row2 planes">
         <div class="card plot"><div class="ptitle"><b>s-plane: s = σ + jω</b><span class="key"><i style="background:var(--band);height:10px"></i>stable (σ &lt; 0)</span><span class="key"><i style="background:var(--sin)"></i>s and its mirror s*</span><span class="key"><i class="d" style="border-color:var(--soft)"></i>copies fs apart (same z)</span></div><canvas id="dS" class="sq tap"></canvas></div>
         <div class="card plot"><div class="ptitle"><b>z-plane: z = e<sup>sT</sup></b><span class="key"><i style="background:var(--band);height:10px"></i>stable (inside the unit circle)</span></div><canvas id="dZ" class="sq tap"></canvas></div>
       </div>
       <div class="card plot"><div class="ptitle"><b>The signal this point stands for</b><span class="key"><i style="background:var(--soft)"></i>e<sup>σt</sup> cos(ωt)</span><span class="key"><i style="background:var(--sig)"></i>samples: Re(zⁿ)</span></div><canvas id="dT"></canvas></div>
+    </div>
       <p class="info" id="dInfo"></p>
     </div>
   </section>
@@ -1308,13 +1491,14 @@ body.big .home-btn {
         <p class="hint">Drag the pole on the plot, or use the sliders.</p>
       </div>
     </div>
-    <div class="plots">
-      <div class="card"><div class="bigexp" id="eExp" style="font-size:clamp(1.1rem,2.6vw,1.7rem)"></div></div>
-      <div class="card stats" id="eStats"></div>
-      <div class="row2b">
+    <div class="plots"><div class="fit">
+      <div class="card auto"><div class="bigexp" id="eExp" style="font-size:clamp(1.1rem,2.6vw,1.7rem)"></div></div>
+      <div class="card stats auto" id="eStats"></div>
+      <div class="row2 planes">
         <div class="card plot"><div class="ptitle"><b>Pole-zero diagram</b><span class="key"><i style="background:var(--sin)"></i>× pole</span><span class="key"><i style="background:var(--cos)"></i>○ zero</span></div><canvas id="eZ" class="sq tap"></canvas></div>
         <div class="card plot"><div class="ptitle"><b>The signal: inverse z-transform</b><span class="key"><i style="background:var(--sig)"></i>samples</span><span class="key"><i class="d" style="border-color:var(--sin)"></i>envelope, shrinks or grows as rⁿ</span><span class="key" id="eKc" hidden><i style="background:var(--soft)"></i>continuous signal</span></div><canvas id="eT" class="sq"></canvas></div>
       </div>
+    </div>
       <p class="info" id="eInfo"></p>
     </div>
   </section>
@@ -1338,16 +1522,19 @@ body.big .home-btn {
         <p class="hint">Drag any pole or zero. Real ones stay on the real axis; pairs stay mirror images.</p>
       </div>
     </div>
-    <div class="plots">
-      <div class="card"><div class="bigexp" id="fExp" style="font-size:clamp(1.05rem,2.4vw,1.6rem)"></div></div>
-      <div class="row2b">
+    <div class="plots"><div class="fit">
+      <div class="row2 planes">
         <div class="card plot"><div class="ptitle"><b>Distances and angles to the point on the circle</b><span class="key"><i style="background:var(--cos)"></i>from zeros</span><span class="key"><i style="background:var(--sin)"></i>from poles</span></div><canvas id="fZ" class="sq tap"></canvas></div>
-        <div class="card tbl" id="fTbl"></div>
+        <div class="gcol">
+          <div class="card auto"><div class="bigexp" id="fExp" style="font-size:clamp(1.05rem,2.4vw,1.6rem)"></div></div>
+          <div class="card tbl auto" id="fTbl"></div>
+        </div>
       </div>
-      <div class="row2b">
+      <div class="row2">
         <div class="card plot"><div class="ptitle"><b>Gain against frequency</b></div><canvas id="fM" class="half"></canvas></div>
         <div class="card plot"><div class="ptitle"><b>Phase against frequency (degrees)</b></div><canvas id="fP" class="half"></canvas></div>
       </div>
+    </div>
       <p class="info" id="fInfo"></p>
     </div>
   </section>
@@ -1355,6 +1542,7 @@ body.big .home-btn {
 </div>
 
 <script id="a11yEarly">
+/* SHARED: this block is the same in every DSP lab page. Change it in all of them, or none. */
 /* SHARED: this block is the same in every DSP lab page. Change it in all of them, or none. */
 /* accessibility: catch every plot's data as it is drawn, so it can be described in words and tables */
 window.__CAP = window.__CAP || {};
@@ -1768,7 +1956,9 @@ if (!window.CAPZ)
       .replace(/z\^\(?(-?\d+)\)?/g, (m, e) => "z" + supU(e))
       .replace(/-/g, MN);
   const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
-  const stat = (k, v, c = "") => `<div class="stat ${c}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+  // A reading: its label (what the number is, with units), its value, and any explanation beside it.
+  const stat = (k, v, c = "", v2 = "") =>
+    `<div class="stat ${c}"><div class="k">${k}</div><div class="v">${v}</div>${v2 ? `<div class="v2">${v2}</div>` : ""}</div>`;
 
   // zᵖ as text ("" for p = 0)
   function zpow(p, html) {
@@ -1800,10 +1990,10 @@ if (!window.CAPZ)
     const rl = P.deg(st.R);
     const dl = P.deg(D);
     if (compact)
-      return `<div class="dstep cmp"><span class="s">${lab || "Step"} ${i + 1}</span><div>${termStr(st.R.get(rl), rl, true, true)} ÷ ${termStr(D.get(dl), dl, true, true)} = <b class="q">${termStr(rnd(st.q), st.p, true, true)}</b><span class="w lo">left over:</span> ${st.R2.size ? polyStr(st.R2, true) : '<span class="end">0</span>'}</div></div>`;
+      return `<div class="dstep cmp"><span class="s">${lab || "Step"} ${i + 1}</span><div>${termStr(st.R.get(rl), rl, true, true)} divided by ${termStr(D.get(dl), dl, true, true)} = <b class="q">${termStr(rnd(st.q), st.p, true, true)}</b><span class="w lo">left over:</span> ${st.R2.size ? polyStr(st.R2, true) : '<span class="end">0</span>'}</div></div>`;
     return (
       `<div class="dstep${isNew ? " new" : ""}"><span class="s">${lab || "Step"} ${i + 1}</span>` +
-      `<div>${termStr(st.R.get(rl), rl, true, true)} ÷ ${termStr(D.get(dl), dl, true, true)} = <b class="q">${termStr(rnd(st.q), st.p, true, true)}</b><span class="w">divide the leading terms</span></div>` +
+      `<div>${termStr(st.R.get(rl), rl, true, true)} divided by ${termStr(D.get(dl), dl, true, true)} = <b class="q">${termStr(rnd(st.q), st.p, true, true)}</b><span class="w">divide the leading terms</span></div>` +
       `<div>${parT(rnd(st.q), st.p, true)} × ${par(D, true)} = ${polyStr(st.prod, true)}<span class="w">multiply back</span></div>` +
       `<div>${par(st.R, true)} − ${par(st.prod, true)} = ${st.R2.size ? polyStr(st.R2, true) : '<span class="end">0</span>'}<span class="w">${st.R2.size ? "subtract: what is left" : "nothing left: finished"}</span></div></div>`
     );
@@ -1884,6 +2074,17 @@ if (!window.CAPZ)
   // post(c, X, Y) to draw under / over, lines ([{ xs, ys, color, w, dash,
   // alpha }]; null breaks a line), stems ([{ xs, ys, color or cols, w, r,
   // labels (true, or an array of texts), zeros (label zeros too) }]).
+  // The y-axis title of each graph that does not pass its own (o.yl).
+  const YTITLE = {
+    aC: "value of x[n]",
+    bC: "value of x[n]",
+    cCx: "value of x[n]",
+    cCy: "value of y[n]",
+    dT: "value of the signal",
+    eT: "value of h[n]",
+    fP: "phase (degrees)",
+  };
+
   function plotG(cv, o) {
     if (window.CAPG && window.CAPG[cv.id]) window.CAPG[cv.id](o);
     const { c, w, h } = prep(cv);
@@ -1891,7 +2092,8 @@ if (!window.CAPZ)
     const fz = big() ? 15 : 11;
     const ml = big() ? 60 : 50;
     const mr = 14;
-    const mt = o.yl ? (big() ? 26 : 20) : 12;
+    const yl = o.yl || YTITLE[cv.id] || "";
+    const mt = fz + 12; // room for the y-axis title above the plot
     const mb = big() ? 40 : 32;
     const pw = w - ml - mr;
     const ph = h - mt - mb;
@@ -1929,10 +2131,14 @@ if (!window.CAPZ)
     c.textAlign = "right";
     c.textBaseline = "bottom";
     c.fillText(o.xl || "", ml + pw, h - 1);
-    if (o.yl) {
+    if (yl) {
+      c.save();
+      c.font = `600 ${fz}px ${TK.mono}`;
+      c.fillStyle = TK.ink;
       c.textAlign = "left";
-      c.textBaseline = "top";
-      c.fillText(o.yl, 4, 2);
+      c.textBaseline = "bottom";
+      c.fillText(yl, 4, mt - 3);
+      c.restore();
     }
     c.save();
     c.beginPath();
@@ -2042,6 +2248,23 @@ if (!window.CAPZ)
   // The z-plane: equal scales, the unit circle, ±R across. o: R, shade (fill
   // inside the circle), items ([{ x, y, k: "p" pole ×, "z" zero ○, else a dot;
   // col, lab, sel (ringed) }]), noLab, pre(c, M) and post(c, M).
+  // A label on a panel-coloured box (drawn after the lines, so none crosses it).
+  function labBox(c, t, x, y, col, align, fz) {
+    c.save();
+    c.font = `600 ${fz}px ${TK.mono}`;
+    const w = c.measureText(t).width;
+    const x0 = align === "left" ? x : x - w / 2;
+    c.fillStyle = TK.panel;
+    c.globalAlpha = 0.85;
+    c.fillRect(x0 - 2, y - fz / 2 - 2, w + 4, fz + 4);
+    c.globalAlpha = 1;
+    c.fillStyle = col;
+    c.textAlign = "left";
+    c.textBaseline = "middle";
+    c.fillText(t, x0, y);
+    c.restore();
+  }
+
   function zplane(cv, o) {
     if (window.CAPZ && window.CAPZ[cv.id]) window.CAPZ[cv.id](o);
     const { c, w, h } = prep(cv);
@@ -2098,7 +2321,7 @@ if (!window.CAPZ)
     c.textAlign = "left";
     c.textBaseline = "top";
     c.fillText("Im", cx + 4, Y(R) + 2);
-    const M = { X, Y, sc, c, fz, inv: (px, py) => [(px - cx) / sc, (cy - py) / sc] };
+    const M = { X, Y, sc, c, fz, labs: [], inv: (px, py) => [(px - cx) / sc, (cy - py) / sc] };
     if (o.pre) o.pre(c, M);
     const s = big() ? 9 : 7;
     for (const it of o.items || []) {
@@ -2136,16 +2359,10 @@ if (!window.CAPZ)
         c.arc(x, y, s, 0, 2 * PI);
         c.fill();
       }
-      if (it.lab && !o.noLab) {
-        c.font = `600 ${fz}px ${TK.mono}`;
-        c.fillStyle = it.col || TK.ink;
-        c.textAlign = "left";
-        c.textBaseline = "bottom";
-        c.fillText(it.lab, x + s + 3, y - s + 1);
-        c.font = `${fz}px ${TK.mono}`;
-      }
+      if (it.lab && !o.noLab) M.labs.push([it.lab, x + s + 3, y - s + 1 - fz / 2, it.col || TK.ink, "left"]);
     }
     if (o.post) o.post(c, M);
+    for (const L of M.labs) labBox(c, ...L, fz);
     cv._M = M;
     return M;
   }
@@ -2629,7 +2846,7 @@ if (!window.CAPZ)
       let e = `T(z) = ${frac("Y(z)", "X(z)")} = ${frac(polyStr(Y, true), polyStr(X, true))}`;
       if (sh) e += `<span class="lt2">T(z) = ${polyStr(Q, true)}${sh === C.steps && res.done ? "" : " + …"}</span>`;
       $("#cExp").innerHTML = e;
-      $("#cWT").textContent = "Long division: Y(z) ÷ X(z)";
+      $("#cWT").textContent = "Long division: Y(z) divided by X(z)";
       $("#cWork").innerHTML = res.steps
         .slice(0, sh)
         .map((s, i) => stepHTML(s, i, X, i === sh - 1, "Step", i < sh - 2 && !window.CAP_FULLDIV))
@@ -2649,7 +2866,7 @@ if (!window.CAPZ)
       );
       $("#cYT").textContent = "Output y[n]";
       if (sh === 0)
-        info = `Y(z) = T(z)X(z), so T(z) = Y(z) ÷ X(z). Press <b>Next step</b> to divide, leading terms first.`;
+        info = `Y(z) = T(z)X(z), so T(z) = Y(z) divided by X(z). Press <b>Next step</b> to divide, leading terms first.`;
       else if (sh < C.steps)
         info = `Step ${sh}: the next term of T(z) is ${termStr(rnd(res.steps[sh - 1].q), res.steps[sh - 1].p, true, true)}.`;
       else
@@ -2735,9 +2952,11 @@ if (!window.CAPZ)
         c.fillStyle = TK.muted;
         c.textAlign = "left";
         c.textBaseline = "bottom";
-        c.fillText("fs/2", X(U0 * fs) + 4, Y(fs / 2) - 2);
+        c.textAlign = "right";
+        c.fillText("fs/2", X(U1 * fs) - 4, Y(fs / 2) - 2);
         c.textBaseline = "top";
-        c.fillText(MN + "fs/2", X(U0 * fs) + 4, Y(-fs / 2) + 2);
+        c.fillText(MN + "fs/2", X(U1 * fs) - 4, Y(-fs / 2) + 2);
+        c.textAlign = "left";
         c.textBaseline = "bottom";
         c.fillText("jω axis", X(0) + 4, Y(fs) + fz + 4);
         c.textAlign = "left";
@@ -2877,12 +3096,15 @@ if (!window.CAPZ)
     const angW = wrap180(ang);
     const wr = Math.abs(angW - ang) > 1e-6;
     $("#dStats").innerHTML =
-      stat("s = σ + jω", `${nf(sg, 2)} ${f < 0 ? MN : "+"} j${nf(Math.abs(2 * PI * f), 2)} <small>rad/s</small>`) +
-      stat("Frequency f", `${nf(f, 2)} <small>Hz</small>`) +
-      stat("z = e<sup>sT</sup>", `${nf(r, 3)} ∠ ${nf(angW, 1)}°`) +
-      stat("|z| = e<sup>σT</sup>", nf(r, 3)) +
-      stat("∠z = ωT", `${nf(angW, 1)}°`) +
-      stat("Signal", beh[0], beh[1]);
+      stat(
+        "The point s = σ + jω (σ in 1/s, ω in rad/s)",
+        `${nf(sg, 2)} ${f < 0 ? MN : "+"} j${nf(Math.abs(2 * PI * f), 2)}`,
+      ) +
+      stat("Frequency, f = ω/2π (Hz)", `${nf(f, 2)} Hz`) +
+      stat("The point z = e<sup>sT</sup> (distance ∠ angle)", `${nf(r, 3)} ∠ ${nf(angW, 1)}°`) +
+      stat("Distance of z from the origin, |z| = e<sup>σT</sup>", nf(r, 3)) +
+      stat("Angle of z, ∠z = ωT (degrees)", `${nf(angW, 1)}°`) +
+      stat("The samples", beh[0], beh[1]);
     let t = `<b>|z| = e<sup>σT</sup></b> = e<sup>${nf(sg, 2)} × ${nf(T, 3)}</sup> = ${nf(r, 3)} and <b>∠z = ωT</b> = 360° × ${nf(f, 2)}/${fs} = ${nf(ang, 1)}°${wr ? `, the same direction as ${nf(angW, 1)}°` : ""}. `;
     if (Math.abs(v) > 1e-9)
       t += `A real signal e<sup>σt</sup>cos(ωt) needs the pair s and its mirror image s* = σ − jω, and they map to the pair z and z*, mirrored in the real axis. `;
@@ -3061,14 +3283,16 @@ if (!window.CAPZ)
       r < 1 - 1e-9 ? ["decays", "ok"] : r > 1 + 1e-9 ? ["grows: unstable", "warn"] : ["never dies: marginal", ""];
     const hl = r < 1 - 1e-9 && r > 0 ? Math.log(0.5) / Math.log(r) : null; // samples to halve
     $("#eStats").innerHTML =
-      stat(pair ? "Poles" : "Pole", pair ? `${nf(pr, 3)} ± j${nf(pi, 3)}` : nf(E.th ? -r : r, 3)) +
-      stat("Distance r", nf(r, 3)) +
-      stat("Frequency", `${nf(fq, 2)} <small>Hz = θ/360° × fs</small>`) +
+      stat(pair ? "Pole positions" : "Pole position", pair ? `${nf(pr, 3)} ± j${nf(pi, 3)}` : nf(E.th ? -r : r, 3)) +
+      stat("Distance of the pole from the origin, r", nf(r, 3)) +
+      stat("Frequency of the signal, f = θ/360° × fs", `${nf(fq, 2)} Hz`, "", `= ${E.th}/360 × ${fs}`) +
       stat(
-        "Halves every",
-        hl ? `${nf(hl, 1)} <small>samples</small>${TM ? ` = ${nf(hl / fs, 3)} <small>s</small>` : ""}` : "—",
+        "Samples for the signal to halve",
+        hl ? `${nf(hl, 1)} ${nf(hl, 1) === "1" ? "sample" : "samples"}` : "never",
+        "",
+        hl && TM ? `= ${nf(hl / fs, 3)} s` : "",
       ) +
-      stat("Signal", beh[0], beh[1]);
+      stat("The signal", beh[0], beh[1]);
     let t;
     if (pair)
       t = `<b>The angle sets the frequency</b>: θ = ${E.th}° is ${nf(E.th / 360, 4)} of a turn, so f = ${nf(E.th / 360, 4)} × ${fs} Hz = ${nf(fq, 2)} Hz. <b>The distance sets the decay</b>: each sample the envelope is multiplied by r = ${nf(r, 3)}.`;
@@ -3116,7 +3340,7 @@ if (!window.CAPZ)
   function fMarks() {
     const L = "ABCDEFG";
     $("#fMarks").innerHTML = F.marks
-      .map((m, i) => `<button class="btn" data-m="${m}">${L[i]} · ${nf(m, 2)} Hz</button>`)
+      .map((m, i) => `<button class="btn" data-m="${m}">${L[i]}: ${nf(m, 2)} Hz</button>`)
       .join("");
     $$("#fMarks button").forEach(
       (b) =>
@@ -3285,7 +3509,7 @@ if (!window.CAPZ)
             const nx = -(y1 - y0);
             const ny = x1 - x0;
             const nl = Math.hypot(nx, ny) || 1;
-            c.fillText(nf(o.d, 3), mx + (nx / nl) * 12, my + (ny / nl) * 12);
+            M.labs.push([nf(o.d, 3), mx + (nx / nl) * 12, my + (ny / nl) * 12, col, "center"]);
           }
         };
         R.zs.forEach((o) => vec(o, TK.cos));
@@ -3303,7 +3527,7 @@ if (!window.CAPZ)
       (o, i) =>
         (h += `<tr><td class="pc">pole ${i + 1}</td><td>${cpx(o.q)}</td><td>${nf(o.d, 3)}</td><td>${nf(o.a, 1)}°</td></tr>`),
     );
-    const gS = `${nf(F.k, 3)}${R.zs.map((o) => " × " + nf(o.d, 3)).join("")}${R.ps.length ? " ÷ " + (R.ps.length > 1 ? "(" : "") + R.ps.map((o) => nf(o.d, 3)).join(" × ") + (R.ps.length > 1 ? ")" : "") : ""}`;
+    const gS = `${nf(F.k, 3)}${R.zs.map((o) => " × " + nf(o.d, 3)).join("")}${R.ps.length ? " divided by " + (R.ps.length > 1 ? "(" : "") + R.ps.map((o) => nf(o.d, 3)).join(" × ") + (R.ps.length > 1 ? ")" : "") : ""}`;
     const ang = (v, i) => (v < -1e-9 && i ? `(${nf(v, 1)}°)` : nf(v, 1) + "°");
     const pS =
       (R.zs.map((o, i) => (i ? " + " : "") + ang(o.a, i)).join("") || "0°") +
@@ -3311,7 +3535,7 @@ if (!window.CAPZ)
     if (R.g < 1e-9) R.g = 0;
     const gdb = R.g > 0 ? 20 * Math.log10(R.g) : -Infinity;
     h += `<tr class="tot"><td>Gain</td><td colspan="3">${gS} = <b>${nf(R.g, 3)}</b>${R.g > 0 && isFinite(gdb) ? ` (${nf(gdb, 2)} dB)` : R.g === 0 ? " (−∞ dB)" : ""}</td></tr><tr><td>Phase</td><td colspan="3">${pS} = <b>${nf(R.ph, 1)}°</b>${Math.abs(wrap180(R.ph) - R.ph) > 1e-6 ? ` → ${nf(wrap180(R.ph), 1)}°` : ""}</td></tr></tbody>`;
-    h += `<caption>Gain = k × (product of zero distances) ÷ (product of pole distances). Phase = (sum of zero angles) − (sum of pole angles).</caption></table>`;
+    h += `<caption>Gain = k × (product of zero distances) divided by (product of pole distances). Phase = (sum of zero angles) − (sum of pole angles).</caption></table>`;
     $("#fTbl").innerHTML = h;
 
     // gain and phase from 0 to fs/2 (the phase line breaks where it wraps)
@@ -3370,6 +3594,7 @@ if (!window.CAPZ)
       y1,
       xticks: xt,
       xl: "f (Hz)",
+      yl: F.db ? "gain (dB)" : "gain",
       lines: [
         { xs: fx, ys: gy.map((v) => (v === null ? null : clampv(v, y0 - 1e3, y1 + 1e3))), color: TK.sig, w: 2.2 },
       ],
@@ -3775,6 +4000,9 @@ if (!window.CAPZ)
     schedule();
   });
   new ResizeObserver(() => schedule()).observe(document.querySelector(".wrap"));
+  // a graph whose height the screen layout changes redraws at its new size
+  const canvasRO = new ResizeObserver(() => schedule());
+  document.querySelectorAll("canvas").forEach((c) => canvasRO.observe(c));
   if (window.matchMedia) {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     mq.addEventListener && mq.addEventListener("change", () => schedule());
@@ -3788,9 +4016,59 @@ if (!window.CAPZ)
   // scripting hook (recording and checks)
   window.ZTLAB = { A, B, C, D: D4, E, F, redraw: schedule, show, cLoad, fLoad, parsePoly, divide, Hat };
 })();
+
+/* ==========================================================================
+     LAYOUT · the tab fills the screen below the tabs (laptop and iPad landscape)
+     The controls and the graphs scroll on their own; each .fit group is one
+     screen tall (see SCREEN LAYOUT in the CSS). Each graph redraws when its
+     own size changes (the canvas ResizeObserver in TABS).
+     ======================================================================== */
+(function () {
+  const wide = () => window.innerWidth >= 901;
+  // Sets the visible tab's height (--viewH) and the height of one screen of graphs (--fitH).
+  function fitLayout() {
+    const v = document.querySelector(".view:not([hidden])");
+    if (!v) return;
+    if (!wide()) {
+      v.style.removeProperty("--viewH");
+      v.style.removeProperty("--fitH");
+      return;
+    }
+    const top = v.getBoundingClientRect().top + window.scrollY;
+    const h = Math.max(420, Math.floor(window.innerHeight - top - 10));
+    v.style.setProperty("--viewH", h + "px");
+    v.style.setProperty("--fitH", Math.max(360, h - 14) + "px");
+  }
+  let pend = 0;
+  const later = () => {
+    if (pend) return;
+    pend = requestAnimationFrame(() => {
+      pend = 0;
+      fitLayout();
+    });
+  };
+  window.addEventListener("resize", later);
+  document.getElementById("big").addEventListener("change", later);
+  // a tab's subtitle can wrap to a different height, so the view's top moves
+  document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => setTimeout(later, 0)));
+  // cards that grow or shrink (a table shown, a longer explanation) change what is left for the graphs
+  const ro = new ResizeObserver(later);
+  document.querySelectorAll("header, .fit > .auto, .fit > .info").forEach((s) => ro.observe(s));
+  window.addEventListener("hashchange", () => setTimeout(later, 0));
+  // working that grows a step at a time (.follow): keep the newest step in view, scrolling only that card
+  document.querySelectorAll(".follow").forEach((box) => {
+    new MutationObserver(() => {
+      if (box.scrollHeight > box.clientHeight + 2) box.scrollTop = box.scrollHeight;
+    }).observe(box, { childList: true, subtree: true, characterData: true });
+  });
+  fitLayout();
+  setTimeout(later, 0);
+  window.LAYOUT = { fit: fitLayout };
+})();
 </script>
 
 <script id="a11yJs">
+/* SHARED accessibility layer, in this page's own version: the common one plus extras for this page. */
 /* SHARED: this block is the same in every DSP lab page. Change it in all of them, or none. */
 /* ---------- accessibility layer, shared by the DSP labs ----------
    1. names, roles and keyboard: tabs, button groups, slider values, plot names
@@ -4402,6 +4680,7 @@ if (!window.CAPZ)
 })();
 </script>
 <script id="sliderFocus">
+/* SHARED: this block is the same in every DSP lab page. Change it in all of them, or none. */
 /* SHARED: this block is the same in every DSP lab page. Change it in all of them, or none. */
 /* Safari on a Mac does not focus a slider when it is clicked, so the arrow keys did nothing.
    1) focus the slider once the click is over (Safari clears focus on mousedown, so earlier is too soon);

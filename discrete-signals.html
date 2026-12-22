@@ -787,40 +787,42 @@ p.seq {
 .dg-t {
   fill: var(--ink);
   font-family: var(--f-mono);
-  font-size: 17px;
+  font-size: 22px;
   font-weight: 600;
 }
 .dg-t.big {
-  font-size: 28px;
+  font-size: 32px;
 }
 .dg-hold {
   fill: var(--sin);
   font-family: var(--f-mono);
-  font-size: 15px;
+  font-size: 21px;
   font-weight: 700;
 }
 .dg-sum {
   fill: var(--cos);
   font-family: var(--f-mono);
-  font-size: 17px;
+  font-size: 22px;
   font-weight: 700;
 }
 .dg-q {
-  fill: var(--muted);
+  fill: var(--ink);
   font-family: var(--f-mono);
-  font-size: 15px;
+  font-size: 21px;
+  font-weight: 600;
 }
 .dg-q .now {
   fill: var(--title2);
   font-weight: 700;
 }
 .dg-q .done {
-  fill: var(--soft);
+  fill: var(--muted);
+  font-weight: 400;
 }
 .dg-tok text {
   fill: var(--panel);
   font-family: var(--f-mono);
-  font-size: 15px;
+  font-size: 20px;
   font-weight: 700;
 }
 .dnarr {
@@ -832,8 +834,9 @@ p.seq {
 .dnarr .stepno {
   display: inline-block;
   font-family: var(--f-mono);
-  font-size: 0.8rem;
-  color: var(--muted);
+  font-size: 0.95em;
+  font-weight: 600;
+  color: var(--ink);
   margin-right: 8px;
 }
 body.big .dnarr {
@@ -871,8 +874,144 @@ input.txt {
 #v4 .ctl {
   position: static;
 }
+/* ==========================================================================
+   SCREEN LAYOUT (laptop and iPad landscape, 901 px and wider)
+   Each tab fills the screen below the tabs: the controls on the left and the
+   graphs on the right scroll on their own, so the header never moves. Each
+   .fit group is one screen tall; its cards share the height (flex), cards
+   marked .auto keep their natural height. --viewH and --fitH are set by the
+   script (LAYOUT).
+   With Large text the cards keep their own heights and the graphs column
+   simply scrolls (the larger text does not fit one screen).
+   ========================================================================== */
+@media (min-width: 901px) {
+  .view {
+    height: var(--viewH, auto);
+  }
+  .view > .ctl {
+    position: static;
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .view > .plots {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 14px;
+  }
+  body:not(.big) .fit {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: var(--fitH, auto);
+    min-height: 280px;
+    flex: none;
+  }
+  body:not(.big) .fit > .card,
+  body:not(.big) .fit .row2 > .card {
+    display: flex;
+    flex-direction: column;
+    min-height: auto; /* never smaller than its titles and its smallest graphs */
+    flex: 1 1 0;
+  }
+  body:not(.big) .fit > .auto,
+  body:not(.big) .fit > .card.auto,
+  body:not(.big) .fit > .info {
+    flex: none;
+  }
+  body:not(.big) .fit .row2 {
+    display: flex;
+    gap: 14px;
+    flex: 1 1 0;
+    min-height: auto;
+  }
+  body:not(.big) .fit .row2 > .card {
+    min-width: 0;
+  }
+  body:not(.big) .fit .row2 > .card.auto {
+    flex: none;
+  }
+  body:not(.big) .fit canvas {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 70px;
+  }
+}
+@media (min-width: 901px) {
+  body:not(.big) .view .fit canvas {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 70px;
+  }
+  /* block diagram tab: on the left the equation, diagram and step text, with x[n] and y[n] under them;
+     the table on the right (it scrolls itself to the current row) */
+  body:not(.big) .fit .dgmain {
+    flex: 1.75 1 0;
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  body:not(.big) .fit .dgmain > .card {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  body:not(.big) .fit .dgmain > .row2b {
+    flex: none;
+  }
+  body:not(.big) .view .fit .row2b canvas {
+    flex: none;
+    height: 124px;
+  }
+  body:not(.big) .fit .dgrow > .dgtbl {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: auto;
+    display: block;
+  }
+  body:not(.big) .fit .dgtbl table.vt td,
+  body:not(.big) .fit .dgtbl table.vt th {
+    min-width: 2.6em;
+    padding: 4px 6px;
+  }
+  body:not(.big) .fit #dDiag {
+    flex: 1 1 0;
+    min-height: 150px;
+    display: flex;
+  }
+  body:not(.big) .fit #dDiag {
+    position: relative;
+  }
+  /* the diagram fills the space left in its card (it scales to fit) and never sets the card's height */
+  body:not(.big) .fit #dDiag .dg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+  }
+  body:not(.big) .fit .dgrow,
+  body:not(.big) .fit .dgrow > .dgcard {
+    min-height: 0;
+  }
+  body:not(.big) .fit .dnarr {
+    flex: none;
+    min-height: 0;
+  }
+  body:not(.big) .fit .card.tbl.auto {
+    overflow: auto;
+  }
+  body:not(.big) .fit [hidden] {
+    display: none !important;
+  }
+}
 </style>
 <style id="a11yCss">
+/* SHARED: this block is the same in every DSP lab page. Change it in all of them, or none. */
 /* SHARED: this block is the same in every DSP lab page. Change it in all of them, or none. */
 /* accessibility layer */
 .sr-only {
@@ -1024,7 +1163,7 @@ body.big .home-btn {
     <div class="sub" id="sub3" hidden>Digital Signal Processing 302 · Lecture 2: Discrete Signals Intro. Sampling a continuous signal: x[n] = x(nT), then delaying and adding sequences.</div>
     <div class="sub" id="sub4" hidden>Digital Signal Processing 302 · Lecture 2: Discrete Signals Intro. Follow each number round a block diagram, one step at a time.</div>
   </header>
-  <div class="tabs"><div class="seg big" id="tabs"><button data-v="1" aria-pressed="true">1 · Shifting</button><button data-v="2" aria-pressed="false">2 · Build a signal</button><button data-v="3" aria-pressed="false">3 · Continuous to discrete</button><button data-v="4" aria-pressed="false">4 · Block diagram</button></div>
+  <div class="tabs"><div class="seg big" id="tabs"><button data-v="1" aria-pressed="true">1. Shifting</button><button data-v="2" aria-pressed="false">2. Build a signal</button><button data-v="3" aria-pressed="false">3. Continuous to discrete</button><button data-v="4" aria-pressed="false">4. Block diagram</button></div>
     <label class="chk"><input type="checkbox" id="big"> Large text for the projector</label></div>
 
   <section class="view" id="v1">
@@ -1044,10 +1183,11 @@ body.big .home-btn {
         <div class="score" id="gScore"></div>
       </div>
     </div>
-    <div class="plots">
-      <div class="card"><div class="bigexp" id="aExp"></div><div class="solve" id="aSolve"></div></div>
+    <div class="plots"><div class="fit">
+      <div class="card auto"><div class="bigexp" id="aExp"></div><div class="solve" id="aSolve"></div></div>
       <div class="card plot"><div class="ptitle"><b id="aTT">x[n]</b><span class="key"><i style="background:var(--sig)"></i>the shifted signal</span><span class="key" id="aKo2"><i style="background:var(--soft)"></i>unshifted</span><span class="key"><i style="background:var(--sin)"></i>the move</span></div><canvas id="cA" class="tall"></canvas></div>
-      <div class="card tbl" id="aTbl"></div>
+      <div class="card tbl auto" id="aTbl"></div>
+    </div>
       <p class="info" id="aInfo"></p>
     </div>
   </section>
@@ -1061,10 +1201,11 @@ body.big .home-btn {
       </div>
       <div class="group"><h2>Your signal: a sum of terms</h2><div id="bTerms" style="display:flex;flex-direction:column;gap:8px"></div></div>
     </div>
-    <div class="plots">
-      <div class="card"><div class="bigexp" id="bExp" style="font-size:clamp(1.2rem,3vw,1.9rem)"></div><div class="solve" id="bVerdict"></div></div>
+    <div class="plots"><div class="fit">
+      <div class="card auto"><div class="bigexp" id="bExp" style="font-size:clamp(1.2rem,3vw,1.9rem)"></div><div class="solve" id="bVerdict"></div></div>
       <div class="card plot"><div class="ptitle"><b>x[n]</b><span class="key" id="bKt"><i style="background:var(--soft)"></i>target</span><span class="key"><i style="background:var(--sig)"></i>your signal</span><span class="key" id="bKx"><i style="background:var(--warn)"></i>samples that differ</span></div><canvas id="cB" class="tall"></canvas></div>
-      <div class="card tbl" id="bTbl"></div>
+      <div class="card tbl auto" id="bTbl"></div>
+    </div>
       <p class="info" id="bInfo"></p>
     </div>
   </section>
@@ -1093,10 +1234,11 @@ body.big .home-btn {
         <p class="hint">Reveal the samples one at a time, as on the whiteboard. The working for the newest sample is shown above the plots.</p>
       </div>
     </div>
-    <div class="plots">
-      <div class="card"><div class="bigexp" id="cExp" style="font-size:clamp(1.2rem,3vw,1.8rem)"></div><div class="solve" id="cWork"></div></div>
+    <div class="plots"><div class="fit">
+      <div class="card auto"><div class="bigexp" id="cExp" style="font-size:clamp(1.2rem,3vw,1.8rem)"></div><div class="solve" id="cWork"></div></div>
       <div class="card plot"><div class="ptitle"><b>The continuous signal and its samples</b><span class="key"><i style="background:var(--soft)"></i>x(t)</span><span class="key"><i style="background:var(--sig)"></i>samples at t = nT</span><span class="key" id="cKd"><i style="background:var(--sin)"></i>delayed</span></div><canvas id="cT"></canvas></div>
       <div class="card plot"><div class="ptitle"><b id="cST">The discrete sequence against n</b><div class="seg" id="cShow" role="radiogroup" aria-label="Sequence shown"><button data-v="x" role="radio">x[n]</button><button data-v="d" role="radio" id="cShD"><span id="cKdl">x[n − 3]</span></button><button data-v="s" role="radio" id="cShS">sum</button></div></div><canvas id="cS"></canvas></div>
+    </div>
       <div class="card tbl" id="cTbl"></div>
       <p class="info" id="cInfo"></p>
     </div>
@@ -1119,16 +1261,21 @@ body.big .home-btn {
         <div class="field"><label class="lbl nc" for="dSpd">Animation speed <output id="dSpdo"></output></label><input type="range" id="dSpd" min="0.5" max="3" step="0.25"></div>
       </div>
     </div>
-    <div class="plots">
-      <div class="card"><div class="bigexp" id="dEq" style="font-size:clamp(1.2rem,3vw,1.9rem)"></div></div>
-      <div class="card plot"><div class="ptitle"><b id="dTT">The block diagram</b></div>
-        <div id="dDiag"></div>
-        <div class="dnarr" id="dNarr"></div></div>
-      <div class="card tbl" id="dTbl"></div>
-      <div class="row2b">
-        <div class="card plot"><div class="ptitle"><b>Input x[n]</b></div><canvas id="dX" class="half"></canvas></div>
-        <div class="card plot"><div class="ptitle"><b>Output y[n]</b></div><canvas id="dY" class="half"></canvas></div>
+    <div class="plots"><div class="fit">
+      <div class="row2 dgrow">
+        <div class="dgmain">
+          <div class="card plot dgcard"><div class="bigexp" id="dEq" style="font-size:clamp(1.2rem,3vw,1.9rem)"></div>
+            <div class="ptitle"><b id="dTT">The block diagram</b></div>
+            <div id="dDiag"></div>
+            <div class="dnarr" id="dNarr"></div></div>
+          <div class="row2b">
+            <div class="card plot"><div class="ptitle"><b>Input x[n]</b></div><canvas id="dX" class="half"></canvas></div>
+            <div class="card plot"><div class="ptitle"><b>Output y[n]</b></div><canvas id="dY" class="half"></canvas></div>
+          </div>
+        </div>
+        <div class="card tbl dgtbl" id="dTbl"></div>
       </div>
+    </div>
       <p class="info" id="dInfo"></p>
     </div>
   </section>
@@ -1136,6 +1283,7 @@ body.big .home-btn {
 </div>
 
 <script id="a11yEarly">
+/* SHARED: this block is the same in every DSP lab page. Change it in all of them, or none. */
 /* SHARED: this block is the same in every DSP lab page. Change it in all of them, or none. */
 /* accessibility: catch every plot's data as it is drawn, so it can be described in words and tables */
 window.__CAP = window.__CAP || {};
@@ -1622,6 +1770,7 @@ if (!window.CAPZ)
     c.textBaseline = "bottom";
     c.fillStyle = TK.muted;
     c.fillText("n", ml + pw, h - 2);
+    yTitle(c, o.yl || "value of x[n]", 4, mt, fz);
     for (const b of o.bands || []) {
       c.fillStyle = b.color;
       c.fillRect(X(b.n) - pw / cnt / 2, mt, pw / cnt, ph);
@@ -1692,10 +1841,6 @@ if (!window.CAPZ)
         c.closePath();
         c.fill();
       }
-      c.font = `600 ${fz}px ${TK.mono}`;
-      c.textAlign = "center";
-      c.textBaseline = "bottom";
-      c.fillText(a.text, (x1 + x2) / 2, y - 6);
     }
     for (const m of o.marks || []) {
       const x = X(m.n);
@@ -1718,6 +1863,20 @@ if (!window.CAPZ)
     }
     c.strokeStyle = TK.line;
     c.strokeRect(ml + 0.5, mt + 0.5, pw, ph);
+    // the arrow's label last, on a panel-coloured box, so no line crosses it
+    if (o.arrow) {
+      const a = o.arrow;
+      c.font = `600 ${fz}px ${TK.mono}`;
+      const tw = c.measureText(a.text).width;
+      const cx = Math.min(Math.max((X(a.from) + X(a.to)) / 2, ml + tw / 2 + 4), ml + pw - tw / 2 - 4);
+      const by = Y(a.y) - 6;
+      c.fillStyle = TK.panel;
+      c.fillRect(cx - tw / 2 - 4, by - fz - 2, tw + 8, fz + 4);
+      c.fillStyle = TK.sin;
+      c.textAlign = "center";
+      c.textBaseline = "bottom";
+      c.fillText(a.text, cx, by);
+    }
     return { nAt: (px) => Math.round(((px - ml) / pw) * cnt - 0.5 + n0) };
   }
 
@@ -1736,6 +1895,19 @@ if (!window.CAPZ)
   // A general plot for tabs 3 and 4. o: x0, x1, y0, y1, xl, xticks, xfmt,
   // lines ([{ xs, ys, color, w, dash, alpha }]), stems ([{ xs, ys, color,
   // w, labels, zeros, dx }]; null values are skipped).
+  // The y-axis title, written level above the plot's top-left corner (a rotated
+  // title is cut off on short graphs).
+  function yTitle(c, t, x, mt, fz) {
+    if (!t) return;
+    c.save();
+    c.font = `600 ${fz}px ${TK.mono}`;
+    c.fillStyle = TK.ink;
+    c.textAlign = "left";
+    c.textBaseline = "bottom";
+    c.fillText(t, x, mt - 3);
+    c.restore();
+  }
+
   function plotG(cv, o) {
     if (window.CAPG && window.CAPG[cv.id]) window.CAPG[cv.id](o);
     const dpr = window.devicePixelRatio || 1;
@@ -1752,7 +1924,7 @@ if (!window.CAPZ)
     const fz = big() ? 15 : 11;
     const ml = big() ? 56 : 46;
     const mr = 14;
-    const mt = 14;
+    const mt = fz + 12; // room for the y-axis title above the plot
     const mb = big() ? 40 : 32;
     const pw = w - ml - mr;
     const ph = h - mt - mb;
@@ -1790,6 +1962,7 @@ if (!window.CAPZ)
     c.textAlign = "right";
     c.textBaseline = "bottom";
     c.fillText(o.xl || "", ml + pw, h - 1);
+    yTitle(c, o.yl, 4, mt, fz);
     c.save();
     c.beginPath();
     c.rect(ml, mt, pw, ph);
@@ -1876,7 +2049,7 @@ if (!window.CAPZ)
     if (!hide) series.push({ ys, color: TK.sig, w: 3.5, labels: true });
     const arrow =
       !hide && k !== 0
-        ? { from: 0, to: -k, y: 1.42, text: `${Math.abs(k)} to the ${k > 0 ? "left (an advance)" : "right (a delay)"}` }
+        ? { from: 0, to: -k, y: 1.55, text: `${Math.abs(k)} to the ${k > 0 ? "left (an advance)" : "right (a delay)"}` }
         : null;
     const marks =
       A.guess && A.gn !== null ? [{ n: A.gn, y: 0, color: A.gn === -k ? TK.ok : TK.warn, text: "your guess" }] : [];
@@ -1885,7 +2058,7 @@ if (!window.CAPZ)
       : [{ n: -k, color: getComputedStyle(document.documentElement).getPropertyValue("--hl").trim() }];
     geoA = stemPlot($("#cA"), {
       y0: -0.3,
-      y1: 1.75,
+      y1: 2.05,
       series,
       arrow,
       marks,
@@ -1983,7 +2156,7 @@ if (!window.CAPZ)
           q,
           i,
         ) => `<div class="term"><label class="chk" style="grid-column:1/-1"><input type="checkbox" data-i="${i}" data-f="on"${q.on ? " checked" : ""}> Term ${i + 1}</label>
-    <div class="row"><select data-i="${i}" data-f="a" aria-label="Term ${i + 1}: size">${[-3, -2, -1, 1, 2, 3].map((v) => `<option value="${v}"${v === q.a ? " selected" : ""}>${v < 0 ? "−" : "+"}${Math.abs(v)}</option>`).join("")}</select>
+    <div class="row"><select data-i="${i}" data-f="a" aria-label="Term ${i + 1}: amplitude">${[-3, -2, -1, 1, 2, 3].map((v) => `<option value="${v}"${v === q.a ? " selected" : ""}>${v < 0 ? "−" : "+"}${Math.abs(v)}</option>`).join("")}</select>
     <div class="seg" aria-label="Term ${i + 1}: unit sample δ or unit step u"><button data-i="${i}" data-f="t" data-v="d" aria-label="unit sample δ" aria-pressed="${q.t === "d"}">δ</button><button data-i="${i}" data-f="t" data-v="u" aria-label="unit step u" aria-pressed="${q.t === "u"}">u</button></div></div>
     <label class="lbl nc">bracket n + k, k = <output>${q.k}</output></label><input type="range" min="-6" max="6" step="1" value="${q.k}" data-i="${i}" data-f="k" aria-label="Term ${i + 1}: shift k" aria-valuetext="k = ${q.k}" style="grid-column:1/-1"></div>`,
       )
@@ -2033,9 +2206,21 @@ if (!window.CAPZ)
     const mine = sig(B.terms);
     const tg = T ? sig(T) : null;
     const diff = tg ? NS.filter((n, i) => Math.abs(tg[i] - mine[i]) > 1e-9) : []; // samples that do not match
-    const all = [...mine, ...(tg || []), 0, 1];
-    const y0 = Math.min(...all) - 0.5;
-    const y1 = Math.max(...all) + 0.8;
+    // Fixed axis: the target's range (at least 0 to 1). It only grows, a whole
+    // unit at a time, if your signal goes outside it, and it is reset when the
+    // target changes, so editing a term does not rescale the plot.
+    const key = B.target === "r" ? JSON.stringify(T) : B.target;
+    if (!B.yr || B.yrKey !== key) {
+      const t0 = [...(tg || []), 0, 1];
+      B.yr = [Math.min(...t0), Math.max(...t0)];
+      B.yrKey = key;
+    }
+    const lo = Math.min(...mine);
+    const hi = Math.max(...mine);
+    if (lo < B.yr[0]) B.yr[0] = Math.floor(lo);
+    if (hi > B.yr[1]) B.yr[1] = Math.ceil(hi);
+    const y0 = B.yr[0] - 0.5;
+    const y1 = B.yr[1] + 0.8;
     // the target drawn wide and faint behind your signal; crosses where they differ
     const series = [];
     if (tg) series.push({ ys: tg, color: TK.soft, alpha: 0.75, w: 9, r: big() ? 9 : 8 });
@@ -2071,7 +2256,7 @@ if (!window.CAPZ)
     $("#bTbl").innerHTML = h;
     $("#bInfo").innerHTML = tg
       ? `<b>How to read it:</b> work from left to right. A single spike is a δ; a level that carries on for ever is a u. Each piece sits where its bracket is zero, so something at n = 3 is written with [n − 3], and something at n = −2 with [n + 2]. A block that stops can be built from two steps: u[n − a] − u[n − b].${B.shown ? ` <b>One answer:</b> x[n] = ${exprOf(T)}. Other combinations can give the same samples, and any of them is correct.` : ""}`
-      : `Free play: turn terms on and off, change the sign and size, and move each one with its bracket.`;
+      : `Free play: turn terms on and off, change the sign and amplitude, and move each one with its bracket.`;
   }
 
   /* ==========================================================================
@@ -2142,14 +2327,15 @@ if (!window.CAPZ)
     const Dn = C.D * C.fs; // the delay in samples
     const Dint = Math.abs(Dn - Math.round(Dn)) < 1e-9;
     const hasD = C.D > 0;
-    $("#cExp").innerHTML = `x(t) = ${exprHTML()} &nbsp;·&nbsp; fs = ${C.fs} Hz, T = 1/fs = ${fm(+T.toFixed(4))} s`;
+    $("#cExp").innerHTML =
+      `x(t) = ${exprHTML()} <span class="sep">,</span> fs = ${C.fs} Hz, T = 1/fs = ${fm(+T.toFixed(4))} s`;
     $("#cWork").innerHTML = work(sh - 1);
 
     // y range from the continuous curve(s) and the sum
     const t1 = (N - 0.4) * T;
     const fine = [];
     for (let i = 0; i <= 600; i++) fine.push(-0.4 * T + ((t1 + 0.4 * T) * i) / 600);
-    const all = [...fine.map(xc), ...(hasD ? fine.map((t) => xc(t - C.D)) : []), ...(C.sum && hasD ? sm : []), 0];
+    const all = [...fine.map(xc), ...(hasD ? fine.map((t) => xc(t - C.D)) : []), ...(hasD ? sm : []), 0];
     let y0 = Math.min(...all);
     let y1 = Math.max(...all);
     const pad = (y1 - y0) * 0.18 || 1;
@@ -2177,6 +2363,7 @@ if (!window.CAPZ)
       y0,
       y1,
       xl: "time t (s)",
+      yl: "value of x(t)",
       lines,
       stems,
       xticks: N <= 16 ? ts : null,
@@ -2188,7 +2375,24 @@ if (!window.CAPZ)
     else if (C.show === "s" && !C.sum) C.show = "d";
     const pick = C.show === "d" ? [xd, TK.sin] : C.show === "s" ? [sm, TK.cos] : [xv, TK.sig];
     const st2 = [{ xs: ns, ys: vis(pick[0]), color: pick[1], labels: lab, zeros: C.show === "d" }];
-    plotG($("#cS"), { x0: -0.6, x1: N - 0.4, y0, y1, xl: "sample number n", stems: st2, xticks: N <= 20 ? ns : null });
+    const yName =
+      C.show === "d"
+        ? Dint
+          ? `x[n − ${Math.round(Dn)}]`
+          : "the delayed sequence"
+        : C.show === "s"
+          ? "the sum"
+          : "x[n]";
+    plotG($("#cS"), {
+      x0: -0.6,
+      x1: N - 0.4,
+      y0,
+      y1,
+      xl: "sample number n",
+      yl: "value of " + yName,
+      stems: st2,
+      xticks: N <= 20 ? ns : null,
+    });
     const dl = hasD ? (Dint ? `x[n − ${Math.round(Dn)}]` : `x(nT − ${fm(C.D)})`) : "";
     $("#cKd").hidden = !hasD;
     $("#cKdl").textContent = dl || "delayed";
@@ -2256,7 +2460,7 @@ if (!window.CAPZ)
         ],
         [
           [170, 90],
-          [170, 150],
+          [170, 109],
         ],
         [
           [170, 200],
@@ -2272,7 +2476,7 @@ if (!window.CAPZ)
       arrows: [
         [412, 90, 0],
         [650, 90, 0],
-        [170, 150, 90],
+        [170, 109, 90],
         [290, 270, 0],
         [440, 118, -90],
       ],
@@ -2326,7 +2530,7 @@ if (!window.CAPZ)
         ],
         [
           [470, 90],
-          [470, 150],
+          [470, 109],
         ],
         [
           [470, 200],
@@ -2342,7 +2546,7 @@ if (!window.CAPZ)
       arrows: [
         [232, 90, 0],
         [650, 90, 0],
-        [470, 150, 90],
+        [470, 109, 90],
         [412, 270, 180],
         [260, 118, -90],
       ],
@@ -2402,13 +2606,13 @@ if (!window.CAPZ)
       `<circle class="dg-b" cx="${Lr.sum[0]}" cy="${Lr.sum[1]}" r="28"/><text class="dg-t big" x="${Lr.sum[0]}" y="${Lr.sum[1] + 9}" text-anchor="middle">Σ</text>`,
     );
     s.push(
-      `<rect class="dg-b" x="${Lr.T[0] - 25}" y="${Lr.T[1] - 25}" width="50" height="50" rx="4"/><text class="dg-t big" x="${Lr.T[0]}" y="${Lr.T[1] + 9}" text-anchor="middle" font-style="italic">T</text>`,
+      `<rect class="dg-b" x="${Lr.T[0] - 25}" y="${Lr.T[1] - 66}" width="50" height="91" rx="4"/><text class="dg-t big" x="${Lr.T[0]}" y="${Lr.T[1] - 28}" text-anchor="middle" font-style="italic">T</text>`,
     );
     s.push(
       `<polygon class="dg-b" points="${Lr.amp.pts}"/><text class="dg-t" x="${Lr.amp.lab[0]}" y="${Lr.amp.lab[1]}" text-anchor="middle" id="dgGain"></text>`,
     );
     s.push(
-      `<text class="dg-t" x="${Lr.inLab[0]}" y="${Lr.inLab[1] - 22}">x[n]</text><text class="dg-t" x="${Lr.outLab[0] - 20}" y="${Lr.outLab[1] - 22}">y[n]</text>`,
+      `<text class="dg-t" x="${Lr.inLab[0]}" y="${Lr.inLab[1] - 31}">x[n]</text><text class="dg-t" x="${Lr.outLab[0] - 20}" y="${Lr.outLab[1] - 31}">y[n]</text>`,
     );
     s.push(
       `<text class="dg-hold" id="dgHold" x="${Lr.holdLab[0]}" y="${Lr.holdLab[1]}"></text><text class="dg-sum" id="dgSum" x="${Lr.sum[0]}" y="${Lr.sum[1] - 40}" text-anchor="middle"></text>`,
@@ -2446,8 +2650,8 @@ if (!window.CAPZ)
     const g = document.createElementNS(NSv, "g");
     g.setAttribute("class", "dg-tok");
     const t = fmt(+(+v).toFixed(2));
-    const rw = Math.max(19, 7 + t.length * 6.2);
-    g.innerHTML = `<rect x="${-rw}" y="-15" width="${2 * rw}" height="30" rx="15" style="fill:var(--${col})"/><text x="0" y="6" text-anchor="middle">${t}</text>`;
+    const rw = Math.max(21, 9 + t.length * 6.4);
+    g.innerHTML = `<rect x="${-rw}" y="-17" width="${2 * rw}" height="34" rx="17" style="fill:var(--${col})"/><text x="0" y="7" text-anchor="middle">${t}</text>`;
     return g;
   }
 
@@ -2480,7 +2684,9 @@ if (!window.CAPZ)
     const Lr = LAY[D.st];
     const cur = st.cur;
     const L = D.x.length;
-    $("#dgGain").textContent = gs();
+    const gEl = $("#dgGain");
+    gEl.textContent = gs();
+    gEl.setAttribute("y", gs().length <= 2 ? Lr.amp.lab[1] : 326);
     $("#dgHold").textContent =
       cur && cur.k >= 1 && cur.k <= 3 ? `sent out ${fmt(+cur.held.toFixed(2))}` : `holds ${fmt(+st.held.toFixed(2))}`;
     $("#dgSum").textContent = st.sumv !== null && st.sumv !== undefined ? `= ${fmt(+st.sumv.toFixed(2))}` : "";
@@ -2493,15 +2699,15 @@ if (!window.CAPZ)
     if (cur) placeTokens(cur.tok, u === undefined ? 1 : u);
     else TOKG.innerHTML = "";
     $("#dNarr").innerHTML = cur
-      ? `<span class="stepno">Sample n = ${cur.n} · step ${cur.k + 1} of 5</span> ${cur.txt}`
+      ? `<span class="stepno">Sample n = ${cur.n}, step ${cur.k + 1} of 5</span> ${cur.txt}`
       : `Press <b>Next step</b> to send the first sample in. T starts empty (holding 0).`;
 
     // the table: cells appear as the steps fill them
     const ff = D.st === "ff";
     const cols = ff ? ["x", "xd", "gxd", "y"] : ["x", "xd", "gxd", "y"];
     const heads = ff
-      ? ["x[n]", "x[n − 1] (from T)", `${gs()} × x[n − 1]`, "y[n]"]
-      : ["x[n]", "y[n − 1] (from T)", `${gs()} × y[n − 1]`, "y[n]"];
+      ? ["x[n]", "x[n − 1]<br>(from T)", `${gs()} ×<br>x[n − 1]`, "y[n]"]
+      : ["x[n]", "y[n − 1]<br>(from T)", `${gs()} ×<br>y[n − 1]`, "y[n]"];
     const N = L + (ff ? 1 : 4);
     let h = `<table class="vt"><tr><th>n</th>${heads.map((x) => `<th>${x}</th>`).join("")}</tr>`;
     let held = 0;
@@ -2521,6 +2727,14 @@ if (!window.CAPZ)
     }
     h += `</table><p class="hint" style="text-align:center">* the input has ended: x[n] = 0 from here on</p>`;
     $("#dTbl").innerHTML = h;
+    // a long input: the table scrolls itself (not the page) to keep the current row in view
+    const box = $("#dTbl");
+    const row = box.querySelector("tr.cur");
+    if (row && box.scrollHeight > box.clientHeight) {
+      const r = row.offsetTop - box.querySelector("table").offsetTop;
+      if (r < box.scrollTop + 40 || r + row.offsetHeight > box.scrollTop + box.clientHeight)
+        box.scrollTop = Math.max(0, r - 40);
+    }
 
     // input and output plots on the same scale (the full output, for the range)
     const ns = [...Array(N).keys()];
@@ -2541,8 +2755,9 @@ if (!window.CAPZ)
       x0: -0.6,
       x1: N - 0.4,
       y0: lo - pd * 0.4,
-      y1: hi + pd,
+      y1: hi + pd * 1.8, // room above the highest stem for its value label
       xl: "n",
+      yl: "value of x[n]",
       stems: [{ xs: ns, ys: xs.map((v, n) => (n < L || n <= nNow ? v : null)), color: TK.sig, labels: true }],
       xticks: ns,
     });
@@ -2550,8 +2765,9 @@ if (!window.CAPZ)
       x0: -0.6,
       x1: N - 0.4,
       y0: lo - pd * 0.4,
-      y1: hi + pd,
+      y1: hi + pd * 1.8, // room above the highest stem for its value label
       xl: "n",
+      yl: "value of y[n]",
       stems: [{ xs: ns, ys: ns.map((n) => (st.ys[n] !== undefined ? st.ys[n] : null)), color: TK.cos, labels: true }],
       xticks: ns,
     });
@@ -2887,6 +3103,9 @@ if (!window.CAPZ)
     schedule();
   });
   new ResizeObserver(() => schedule()).observe(document.querySelector(".wrap"));
+  // a graph whose height the screen layout changes redraws at its new size
+  const canvasRO = new ResizeObserver(() => schedule());
+  document.querySelectorAll("canvas").forEach((c) => canvasRO.observe(c));
   if (window.matchMedia) {
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     mq.addEventListener && mq.addEventListener("change", () => schedule());
@@ -2909,9 +3128,53 @@ if (!window.CAPZ)
     val,
   };
 })();
+
+/* ==========================================================================
+     LAYOUT · the tab fills the screen below the tabs (laptop and iPad landscape)
+     The controls and the graphs scroll on their own; each .fit group is one
+     screen tall (see SCREEN LAYOUT in the CSS). Each graph redraws when its
+     own size changes (the canvas ResizeObserver in TABS).
+     ======================================================================== */
+(function () {
+  const wide = () => window.innerWidth >= 901;
+  // Sets the visible tab's height (--viewH) and the height of one screen of graphs (--fitH).
+  function fitLayout() {
+    const v = document.querySelector(".view:not([hidden])");
+    if (!v) return;
+    if (!wide()) {
+      v.style.removeProperty("--viewH");
+      v.style.removeProperty("--fitH");
+      return;
+    }
+    const top = v.getBoundingClientRect().top + window.scrollY;
+    const h = Math.max(420, Math.floor(window.innerHeight - top - 10));
+    v.style.setProperty("--viewH", h + "px");
+    v.style.setProperty("--fitH", Math.max(360, h - 14) + "px");
+  }
+  let pend = 0;
+  const later = () => {
+    if (pend) return;
+    pend = requestAnimationFrame(() => {
+      pend = 0;
+      fitLayout();
+    });
+  };
+  window.addEventListener("resize", later);
+  document.getElementById("big").addEventListener("change", later);
+  // a tab's subtitle can wrap to a different height, so the view's top moves
+  document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => setTimeout(later, 0)));
+  // cards that grow or shrink (a table shown, a longer explanation) change what is left for the graphs
+  const ro = new ResizeObserver(later);
+  document.querySelectorAll("header, .fit > .auto, .fit > .info").forEach((s) => ro.observe(s));
+  window.addEventListener("hashchange", () => setTimeout(later, 0));
+  fitLayout();
+  setTimeout(later, 0);
+  window.LAYOUT = { fit: fitLayout };
+})();
 </script>
 
 <script id="a11yJs">
+/* SHARED accessibility layer, in this page's own version: the common one plus extras for this page. */
 /* SHARED: this block is the same in every DSP lab page. Change it in all of them, or none. */
 /* ---------- accessibility layer, shared by the DSP labs ----------
    1. names, roles and keyboard: tabs, button groups, slider values, plot names
@@ -3523,6 +3786,7 @@ if (!window.CAPZ)
 })();
 </script>
 <script id="sliderFocus">
+/* SHARED: this block is the same in every DSP lab page. Change it in all of them, or none. */
 /* SHARED: this block is the same in every DSP lab page. Change it in all of them, or none. */
 /* Safari on a Mac does not focus a slider when it is clicked, so the arrow keys did nothing.
    1) focus the slider once the click is over (Safari clears focus on mousedown, so earlier is too soon);

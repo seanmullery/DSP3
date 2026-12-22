@@ -681,6 +681,264 @@ math {
     animation: none !important;
   }
 }
+
+/* ==========================================================================
+   SCREEN LAYOUT (laptop and iPad landscape, 901 px and wider)
+   Each tab fills the screen below the tabs: the controls on the left and the
+   graphs on the right scroll on their own, so the header never moves. The
+   readings strip stays at the top of the graphs. Each .fit group is exactly
+   one screen tall under the strip, its graphs sharing the height (.g05, .g1,
+   .g2 give the shares), and a lecture step brings its group into view.
+   --viewH and --fitH are set by the script (fitLayout).
+   ========================================================================== */
+@media (min-width: 901px) {
+  .view {
+    height: var(--viewH, auto);
+  }
+  .view > .ctl {
+    position: static;
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .view > .plots {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 14px;
+  }
+  .plots > .stats {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    /* a ring of page colour hides the graphs scrolling underneath, round the corners and in the gap below */
+    box-shadow:
+      0 0 0 12px var(--bg),
+      0 16px 10px -12px rgba(0, 0, 0, 0.3);
+  }
+  .fit {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: var(--fitH, auto);
+    min-height: 280px;
+    flex: none;
+  }
+  .fit .card,
+  .fit .row2 {
+    display: flex;
+    flex-direction: column;
+    min-height: auto; /* never smaller than its titles and its smallest graphs */
+    flex: 1 1 0;
+  }
+  .fit .row2 {
+    flex-direction: row;
+    gap: 14px;
+  }
+  .fit .row2 > .card {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .fit .row2 > .card:first-child {
+    flex-grow: 1.5;
+  }
+  .fit .g05 {
+    flex-grow: 0.55;
+  }
+  .fit .g2 {
+    flex-grow: 1.9;
+  }
+  .fit canvas {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 70px;
+  }
+  .fit canvas.g2 {
+    flex-grow: 2.2;
+  }
+  .fit canvas.g05 {
+    flex-grow: 0.6;
+  }
+  .fit canvas.g07 {
+    flex-grow: 0.75;
+  }
+  /* the walking tab's two small time graphs: a fixed height, the spectrum takes the rest */
+  .fit .row2 {
+    flex: 0 0 auto;
+  }
+  .fit .row2 canvas {
+    flex: none;
+    height: 96px;
+  }
+  /* the pulse controls: the shape buttons need two columns */
+  /* the pulse card: graphs on the left, their readings in a column beside them */
+  #pPulse .side {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  #pPulse .graphs {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  #pPulse .tctl {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  }
+  .fit .pair2.grow,
+  .fit .spair {
+    flex: 1.2 1 0;
+    min-height: 0;
+  }
+  .fit .pair2.grow > div,
+  .fit .spair > div {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .fit .conv {
+    flex: 1 1 0;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .fit .conv .cell {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+  }
+  .fit .info {
+    flex: none;
+  }
+}
+/* graphs with their readings beside them (the pulse card) */
+.side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 12px;
+}
+.vstats {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-content: start;
+}
+.stats.vstats .stat {
+  flex: none;
+  min-width: 0;
+}
+@media (max-width: 900px) {
+  .side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* the harmonics graph and its fingerprint side by side */
+.spair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  gap: 12px;
+}
+@media (max-width: 900px) {
+  .spair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .row2 {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+}
+
+/* ---------- readings: every value at full size, its label above it, and any explanation beside it ---------- */
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.stats .stat {
+  flex: 1 1 128px;
+  min-width: 128px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+}
+.stat .k {
+  flex-basis: 100%;
+  font-size: 0.78rem;
+  text-transform: none;
+  letter-spacing: 0;
+  line-height: 1.25;
+  margin-bottom: 2px;
+}
+.stat .v,
+.pr {
+  white-space: nowrap;
+}
+.stat .v2 {
+  font-size: 0.92rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+/* the two display options, one above the other, beside the tabs */
+.opts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+@media (min-width: 901px) {
+  .wrap {
+    padding-block-start: 10px;
+    gap: 10px;
+  }
+}
+/* an instrument's readings: its name, then label–value pairs */
+.instats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 10px;
+}
+.istat {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--c);
+  border-radius: 10px;
+  padding: 8px 12px;
+}
+.istat h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  font-family: var(--f-display);
+}
+.istat .prs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+  gap: 2px 18px;
+}
+.pr {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-size: 0.95rem;
+}
+.pr b {
+  font-family: var(--f-mono);
+  font-variant-numeric: tabular-nums;
+}
+.pr.warn b {
+  color: var(--warn);
+}
+.plots > .instats {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--bg);
+  padding-bottom: 2px;
+}
+.tstats {
+  margin: 0 0 8px;
+}
+.tstats .stat {
+  background: var(--chip);
+}
 </style>
 <style>
 /* Home button: back to the list of labs (index.html in the same folder) */
@@ -734,7 +992,7 @@ body.big .home-btn {
     <div class="sub" id="sub5" hidden>Digital Signal Processing 302 · Lecture 1: Frequency Spectrum. Finding the rhythm of walking in phone sensor data: steps, strides and their harmonics.</div>
   </header>
   <div class="tabs"><div class="seg big" id="tabs"><button data-v="1" aria-pressed="true">Fan vibration</button><button data-v="2" aria-pressed="false">Musical instruments</button><button data-v="5" aria-pressed="false">Walking</button><button data-v="3" aria-pressed="false">Resolution and windows</button><button data-v="4" aria-pressed="false">Phase linearity</button></div>
-    <label class="chk"><input type="checkbox" id="big"> Large text for the projector</label></div>
+    <div class="opts"><label class="chk"><input type="checkbox" id="big"> Large text for the projector</label></div></div>
 
   <section class="view" id="v1">
     <div class="card ctl">
@@ -764,13 +1022,33 @@ body.big .home-btn {
     </div>
     <div class="plots">
       <div class="card stats" id="stats"></div>
-      <div class="card plot"><div class="ptitle"><b id="tT">First segment of the recording</b><span class="key"><i style="background:var(--sig)"></i>vibration</span><span class="key" id="kW"><i class="d" style="border-color:var(--sin)"></i>window (right scale 0–1)</span><span class="key" id="kWD"><i style="background:var(--cos)"></i>windowed segment</span></div><canvas id="cT"></canvas></div>
-      <div class="card plot"><div class="ptitle"><b>Frequency spectrum (magnitude)</b><span class="key"><i style="background:var(--sig)"></i><span id="kAvg">average of segments</span></span><span class="key" id="kOne"><i style="background:var(--soft)"></i>one segment</span></div><canvas id="cF" class="tall"></canvas></div>
+      <div class="fit">
+        <div class="card plot g1"><div class="ptitle"><b id="tT">First segment of the recording</b><span class="key"><i style="background:var(--sig)"></i>vibration</span><span class="key" id="kW"><i class="d" style="border-color:var(--sin)"></i>window (right scale 0 to 1)</span><span class="key" id="kWD"><i style="background:var(--cos)"></i>windowed segment</span></div><canvas id="cT"></canvas></div>
+        <div class="card plot g2"><div class="ptitle"><b>Frequency spectrum (magnitude)</b><span class="key"><i style="background:var(--sig)"></i><span id="kAvg">average of segments</span></span><span class="key" id="kOne"><i style="background:var(--soft)"></i>one segment</span></div><canvas id="cF"></canvas></div>
+      </div>
       <p class="info" id="info"></p>
     </div>
   </section>
   <section class="view" id="v2" hidden>
     <div class="card ctl">
+      <div class="group"><h2>Lecture steps</h2>
+        <div class="steps" id="steps"><button class="btn" data-s="1">1. One second</button><button class="btn" data-s="2">2. Zoom in</button><button class="btn" data-s="3">3. Full DFT</button><button class="btn" data-s="4">4. Harmonics</button><button class="btn" data-s="5">5. Tuning</button></div>
+      </div>
+      <div class="group" id="iGTime"><h2>Time view</h2>
+        <div class="field"><label class="lbl" for="iSt">Start, after the note begins <output id="iSto"></output></label><input type="range" id="iSt" min="0" max="3" step="0.01"></div>
+        <div class="field"><label class="lbl" for="iSpan">Time shown</label>
+          <select id="iSpan"><option value="2">2 s</option><option value="1">1 s</option><option value="0.25">250 ms</option><option value="0.05">50 ms</option><option value="0.02">20 ms</option><option value="0.01">10 ms</option><option value="0.005">5 ms</option></select></div>
+        <div class="field"><span class="lbl">Amplitude scale</span><div class="seg" id="iAmp"><button data-v="common">Same for both</button><button data-v="own">Each its own</button></div></div>
+      </div>
+      <div class="group" id="iGAna"><h2>The analysis</h2>
+        <div class="field"><label class="lbl" for="iSeg">Segment sent to the DFT</label>
+          <select id="iSeg"><option value="0.025">25 ms</option><option value="0.05">50 ms</option><option value="0.1">100 ms</option><option value="0.25">250 ms</option><option value="0.5">0.5 s</option><option value="1">1 s</option><option value="2">2 s</option></select></div>
+        <div class="field"><span class="lbl">Frequency view</span><div class="seg" id="iView"><button data-v="full">0 to Fs</button><button data-v="half">0 to Fs/2</button><button data-v="harm">Harmonics</button><button data-v="fund">Fundamental</button></div></div>
+        <div class="field"><span class="lbl">Window</span><div class="seg" id="iWin"><button data-v="rect">Rectangular</button><button data-v="hamming">Hamming</button><button data-v="blackman">Blackman</button></div></div>
+        <label class="chk"><input type="checkbox" id="iMark"> Mark the harmonics</label>
+        <label class="chk"><input type="checkbox" id="iPad"> Smooth curve (zero-pad the DFT)</label>
+        <label class="chk"><input type="checkbox" id="iDb"> Magnitude in dB</label>
+      </div>
       <div class="group"><h2>The recordings</h2>
         <p class="hint" id="recHint">The same written note, C5, played by Mark on electric guitar and Michael on trumpet.</p>
         <div class="slot"><div class="sname"><i style="background:var(--sin)"></i><b id="n0">Guitar</b><small id="m0"></small></div>
@@ -781,39 +1059,24 @@ body.big .home-btn {
         <button class="btn" id="iReset" hidden>Restore the lecture recordings</button>
         <p class="hint warnt" id="loadMsg" hidden></p>
       </div>
-      <div class="group"><h2>Lecture steps</h2>
-        <div class="steps" id="steps"><button class="btn" data-s="1">1 · One second</button><button class="btn" data-s="2">2 · Zoom in</button><button class="btn" data-s="3">3 · Full DFT</button><button class="btn" data-s="4">4 · Harmonics</button><button class="btn" data-s="5">5 · Tuning</button></div>
-      </div>
-      <div class="group"><h2>Time view</h2>
-        <div class="field"><label class="lbl" for="iSt">Start, after the note begins <output id="iSto"></output></label><input type="range" id="iSt" min="0" max="3" step="0.01"></div>
-        <div class="field"><label class="lbl" for="iSpan">Time shown</label>
-          <select id="iSpan"><option value="2">2 s</option><option value="1">1 s</option><option value="0.25">250 ms</option><option value="0.05">50 ms</option><option value="0.02">20 ms</option><option value="0.01">10 ms</option><option value="0.005">5 ms</option></select></div>
-        <div class="field"><span class="lbl">Amplitude scale</span><div class="seg" id="iAmp"><button data-v="common">Same for both</button><button data-v="own">Each its own</button></div></div>
-      </div>
-      <div class="group"><h2>The analysis</h2>
-        <div class="field"><label class="lbl" for="iSeg">Segment sent to the DFT</label>
-          <select id="iSeg"><option value="0.025">25 ms</option><option value="0.05">50 ms</option><option value="0.1">100 ms</option><option value="0.25">250 ms</option><option value="0.5">0.5 s</option><option value="1">1 s</option><option value="2">2 s</option></select></div>
-        <div class="field"><span class="lbl">Window</span><div class="seg" id="iWin"><button data-v="rect">Rectangular</button><button data-v="hamming">Hamming</button><button data-v="blackman">Blackman</button></div></div>
-        <div class="field"><span class="lbl">Frequency view</span><div class="seg" id="iView"><button data-v="full">0 to Fs</button><button data-v="half">0 to Fs/2</button><button data-v="harm">Harmonics</button><button data-v="fund">Fundamental</button></div></div>
-        <label class="chk"><input type="checkbox" id="iMark"> Mark the harmonics</label>
-        <label class="chk"><input type="checkbox" id="iPad"> Smooth curve (zero-pad the DFT)</label>
-        <label class="chk"><input type="checkbox" id="iDb"> Magnitude in dB</label>
-      </div>
       <div class="group"><h2>Hear the harmonics</h2>
         <div class="field"><label class="lbl" for="iK">Rebuild from harmonics 1 to <output id="iKo"></output></label><input type="range" id="iK" min="1" max="10" step="1"></div>
         <div class="presets"><button class="btn" id="b0">▶ Guitar, rebuilt</button><button class="btn" id="b1">▶ Trumpet, rebuilt</button></div>
-        <p class="hint">A steady tone made only from the measured harmonic sizes. With 1 harmonic both sound the same, a pure sine. Add harmonics and each one starts to sound like its instrument.</p>
+        <p class="hint">A steady tone made only from the measured harmonic amplitudes. With 1 harmonic both sound the same, a pure sine. Add harmonics and each one starts to sound like its instrument.</p>
       </div>
     </div>
     <div class="plots">
-      <div class="card stats" id="iStats"></div>
-      <div class="card plot"><div class="ptitle"><b id="iTT">Time domain</b><span class="key"><i style="background:var(--band2);height:10px"></i>segment sent to the DFT</span></div>
-        <div class="subl" id="tl0"></div><canvas id="cT0" class="half"></canvas>
-        <div class="subl" id="tl1"></div><canvas id="cT1" class="half"></canvas></div>
-      <div class="card plot"><div class="ptitle"><b id="iFT">Frequency spectrum (magnitude)</b><span class="key" id="iFK"></span></div>
-        <div class="subl" id="fl0"></div><canvas id="cF0" class="half"></canvas>
-        <div class="subl" id="fl1"></div><canvas id="cF1" class="half"></canvas></div>
-      <div class="card plot"><div class="ptitle"><b>Harmonic fingerprint: each harmonic's size relative to the fundamental</b><span class="key"><i style="background:var(--sin)"></i><span id="hk0">Guitar</span></span><span class="key"><i style="background:var(--sig)"></i><span id="hk1">Trumpet</span></span></div><canvas id="cH"></canvas></div>
+      <div class="stats instats" id="iStats"></div>
+      <div class="fit" id="iTimeG">
+        <div class="card plot g1"><div class="ptitle"><b id="tl0">Guitar</b><span class="key"><i style="background:var(--band2);height:10px"></i>segment sent to the DFT</span></div><canvas id="cT0"></canvas></div>
+        <div class="card plot g1"><div class="ptitle"><b id="tl1">Trumpet</b><span class="key"><i style="background:var(--band2);height:10px"></i>segment sent to the DFT</span></div><canvas id="cT1"></canvas></div>
+      </div>
+      <div class="fit" id="iFreqG">
+        <div class="card plot g1"><div class="ptitle"><b id="fh0">Guitar</b><span class="key" id="iFK0"></span></div>
+          <div class="spair"><div class="scol"><div class="subl" id="fl0"></div><canvas id="cF0"></canvas></div><div class="hcol"><div class="subl"><b>Harmonic amplitude divided by the fundamental's amplitude</b></div><canvas id="cH0"></canvas></div></div></div>
+        <div class="card plot g1"><div class="ptitle"><b id="fh1">Trumpet</b><span class="key" id="iFK1"></span></div>
+          <div class="spair"><div class="scol"><div class="subl" id="fl1"></div><canvas id="cF1"></canvas></div><div class="hcol"><div class="subl"><b>Harmonic amplitude divided by the fundamental's amplitude</b></div><canvas id="cH1"></canvas></div></div></div>
+      </div>
       <p class="info" id="iInfo"></p>
     </div>
   </section>
@@ -821,19 +1084,19 @@ body.big .home-btn {
     <div class="card ctl">
       <div class="group"><h2>Lecture steps</h2>
         <div class="steps" id="rSteps">
-          <button class="btn" data-s="1">1 · Two close tones, N = 128</button>
-          <button class="btn" data-s="2">2 · The same with N = 512</button>
-          <button class="btn" data-s="3">3 · 128 samples, zero-padded</button>
-          <button class="btn" data-s="4">4 · Signal too short</button>
-          <button class="btn" data-s="5">5 · Between basis functions</button>
-          <button class="btn" data-s="6">6 · Add a Hamming window</button>
-          <button class="btn" data-s="7">7 · Infinite signal, finite window</button>
-          <button class="btn" data-s="8">8 · The continuous curve</button>
-          <button class="btn" data-s="9">9 · A weak tone in the leakage</button>
-          <button class="btn" data-s="10">10 · Flat-top: true amplitude</button>
+          <button class="btn" data-s="1">1. Two close tones, N = 128</button>
+          <button class="btn" data-s="2">2. The same with N = 512</button>
+          <button class="btn" data-s="3">3. 128 samples, zero-padded</button>
+          <button class="btn" data-s="4">4. Signal too short</button>
+          <button class="btn" data-s="5">5. Between basis functions</button>
+          <button class="btn" data-s="6">6. Add a Hamming window</button>
+          <button class="btn" data-s="7">7. Infinite signal, finite window</button>
+          <button class="btn" data-s="8">8. The smooth curve (N → ∞)</button>
+          <button class="btn" data-s="9">9. A weak tone in the leakage</button>
+          <button class="btn" data-s="10">10. Flat-top: true amplitude</button>
         </div>
       </div>
-      <div class="group"><h2>The signal</h2>
+      <div class="group" id="rGSig"><h2>The signal</h2>
         <div class="field"><label class="lbl" for="rF1">Tone 1 frequency <output id="rF1o"></output></label><input type="range" id="rF1" min="0.02" max="0.48" step="0.0005"></div>
         <div class="presets"><button class="btn" id="rOn">On a basis function</button><button class="btn" id="rHalf">Halfway between</button></div>
         <label class="chk"><input type="checkbox" id="rT2"> Second tone</label>
@@ -842,138 +1105,163 @@ body.big .home-btn {
         <div class="field"><label class="lbl" for="rL">Signal length (samples kept) <output id="rLo"></output></label>
           <select id="rL"><option>16</option><option>32</option><option>64</option><option>128</option><option>256</option><option>512</option><option>1024</option></select></div>
       </div>
-      <div class="group"><h2>The analysis</h2>
-        <div class="field"><span class="lbl">Window</span><div class="seg" id="rWin"><button data-v="rect">Rectangular</button><button data-v="hamming">Hamming</button><button data-v="blackman">Blackman</button><button data-v="flattop">Flat-top</button></div></div>
+      <div class="group" id="rGAna"><h2>The analysis</h2>
         <div class="field"><label class="lbl" for="rN">DFT length N <output id="rNo"></output></label>
           <select id="rN"></select></div>
-        <label class="chk"><input type="checkbox" id="rCurve"> Show the continuous curve (N → ∞)</label>
+        <div class="field"><span class="lbl">Window</span><div class="seg" id="rWin"><button data-v="rect">Rectangular</button><button data-v="hamming">Hamming</button><button data-v="blackman">Blackman</button><button data-v="flattop">Flat-top</button></div></div>
+        <label class="chk"><input type="checkbox" id="rCurve"> Show the smooth curve (N → ∞)</label>
         <label class="chk"><input type="checkbox" id="rDb"> Magnitude in dB</label>
         <div class="field"><span class="lbl">Frequency range</span><div class="seg" id="rZoom"><button data-v="0.5">0 to 0.5</button><button data-v="0.1">0.1 wide</button><button data-v="0.03">0.03 wide</button></div></div>
       </div>
     </div>
     <div class="plots">
       <div class="card stats" id="rStats"></div>
-      <div class="card plot"><div class="ptitle"><b id="rTT">What goes into the DFT</b><span class="key"><i style="background:var(--soft)"></i>signal before the window</span><span class="key"><i style="background:var(--sig)"></i>windowed samples</span><span class="key"><i class="d" style="border-color:var(--sin)"></i>window (right scale 0–1)</span><span class="key" id="rKz"><i style="background:var(--muted);height:2px"></i>zero padding</span></div><canvas id="rcT"></canvas></div>
-      <div class="card plot"><div class="ptitle"><b>Frequency spectrum (magnitude)</b><span class="key" id="rKc"><i style="background:var(--soft)"></i>continuous curve</span><span class="key"><i style="background:var(--sig)"></i><span id="rKs">DFT samples</span></span><span class="key"><i class="d" style="border-color:var(--sin)"></i>true tone frequencies</span></div><canvas id="rcF" class="tall"></canvas></div>
-      <div class="card plot" id="truncCard"><div class="ptitle"><b>Truncation: an infinite signal seen through a window</b><span>the same tones and window as above</span></div>
+      <div class="fit" id="rMainG">
+        <div class="card plot g05"><div class="ptitle"><b id="rTT">What goes into the DFT</b><span class="key"><i style="background:var(--soft)"></i>signal before the window</span><span class="key"><i style="background:var(--sig)"></i>windowed samples</span><span class="key"><i class="d" style="border-color:var(--sin)"></i>window (right scale 0 to 1)</span><span class="key" id="rKz"><i style="background:var(--muted);height:2px"></i>zero padding</span></div><canvas id="rcT"></canvas></div>
+        <div class="card plot g2"><div class="ptitle"><b>Frequency spectrum (magnitude)</b><span class="key" id="rKc"><i style="background:var(--soft)"></i>the smooth curve (N → ∞)</span><span class="key"><i style="background:var(--sig)"></i><span id="rKs">DFT samples</span></span><span class="key"><i class="d" style="border-color:var(--sin)"></i>true tone frequencies</span></div><canvas id="rcF"></canvas></div>
+      </div>
+      <p class="info" id="rInfo"></p>
+      <div class="fit" id="truncG">
+      <div class="card plot g1" id="truncCard"><div class="ptitle"><b>Truncation: an infinite signal seen through a window</b><span>the same tones and window as above</span></div>
         <div class="tctl">
           <div class="field"><label class="lbl" for="tLw">Window length L <output id="tLwo"></output></label><input type="range" id="tLw" min="3" max="14" step="0.01"></div>
           <div class="field"><label class="lbl" for="tPos">Window position <output id="tPoso"></output></label><input type="range" id="tPos" min="-0.5" max="0.5" step="0.005"></div>
           <div class="field"><label class="lbl" for="tV">Time shown</label><select id="tV"><option value="256">256 samples</option><option value="1024">1,024 samples</option><option value="4096">4,096 samples</option><option value="16384">16,384 samples</option></select></div>
           <div class="field"><span class="lbl">&nbsp;</span><button class="btn" id="tGo">▶ Grow the window towards ∞</button></div>
         </div>
+        <div class="stats tstats" id="tReads"></div>
         <div class="conv">
-          <div class="cell"><div class="subl"><b>The signal</b> · goes on for ever</div><canvas id="tc1" class="mini"></canvas></div>
+          <div class="cell"><div class="subl"><b>The signal</b> (goes on for ever)</div><canvas id="tc1"></canvas></div>
           <div class="op">×</div>
-          <div class="cell"><div class="subl"><b id="tw2">The window</b> · zero outside</div><canvas id="tc2" class="mini"></canvas></div>
+          <div class="cell"><div class="subl"><b id="tw2">The window</b> (zero outside)</div><canvas id="tc2"></canvas></div>
           <div class="op">=</div>
-          <div class="cell"><div class="subl"><b>What we keep</b> · <span id="tk3"></span></div><canvas id="tc3" class="mini"></canvas></div>
-          <div class="cell"><div class="subl"><b>Its true spectrum</b> · infinitely narrow lines</div><canvas id="tc4" class="mini"></canvas></div>
+          <div class="cell"><div class="subl"><b>What we keep</b> <span>(<span id="tk3"></span>)</span></div><canvas id="tc3"></canvas></div>
+          <div class="cell"><div class="subl"><b>Its true spectrum</b> (infinitely narrow lines)</div><canvas id="tc4"></canvas></div>
           <div class="op">⊛</div>
-          <div class="cell"><div class="subl"><b>The window's spectrum</b> · centred on 0</div><canvas id="tc5" class="mini"></canvas></div>
+          <div class="cell"><div class="subl"><b>The window's spectrum</b> (centred on 0)</div><canvas id="tc5"></canvas></div>
           <div class="op">=</div>
-          <div class="cell"><div class="subl"><b>What we see</b> · a copy at each tone</div><canvas id="tc6" class="mini"></canvas></div>
+          <div class="cell"><div class="subl"><b>What we see</b> (a copy at each tone)</div><canvas id="tc6"></canvas></div>
         </div>
-        <p class="info" id="tInfo"></p>
       </div>
+      </div>
+      <p class="info" id="tInfo"></p>
       <div class="card plot"><div class="ptitle"><b>The four windows compared</b><span class="key"><i style="background:var(--sig)"></i>Rectangular</span><span class="key"><i style="background:var(--cos)"></i>Hamming</span><span class="key"><i style="background:var(--sin)"></i>Blackman</span><span class="key"><i style="background:var(--prod)"></i>Flat-top</span></div>
         <div class="pair2"><div><div class="subl">Shape across the kept samples</div><canvas id="rcW" class="half"></canvas></div><div><div class="subl">Spectrum of each window (dB), in bins of 1/L</div><canvas id="rcWS" class="half"></canvas></div></div>
         <div class="wtab" id="rTab"></div></div>
-      <p class="info" id="rInfo"></p>
     </div>
   </section>
   <section class="view" id="v4" hidden>
     <div class="card ctl">
       <div class="group"><h2>Lecture steps</h2>
         <div class="steps" id="pSteps">
-          <button class="btn" data-s="1">1 · Pulse through an all-pass filter</button>
-          <button class="btn" data-s="2">2 · Different delays, distorted pulse</button>
-          <button class="btn" data-s="3">3 · Centred on 128</button>
-          <button class="btn" data-s="4">4 · Centred on 256</button>
-          <button class="btn" data-s="5">5 · Centred on 448</button>
-          <button class="btn" data-s="6">6 · Centred on 0: three lines</button>
-          <button class="btn" data-s="7">7 · Not symmetric: non-linear phase</button>
-          <button class="btn" data-s="8">8 · Why: a one-sample shift</button>
+          <button class="btn" data-s="1">1. Pulse through an all-pass filter</button>
+          <button class="btn" data-s="2">2. Different delays, distorted pulse</button>
+          <button class="btn" data-s="3">3. Centred on 128</button>
+          <button class="btn" data-s="4">4. Centred on 256</button>
+          <button class="btn" data-s="5">5. Centred on 448</button>
+          <button class="btn" data-s="6">6. Centred on 0: three lines</button>
+          <button class="btn" data-s="7">7. Not symmetric: non-linear phase</button>
+          <button class="btn" data-s="8">8. Why: a one-sample shift</button>
         </div>
       </div>
-      <div class="group"><h2>The waveform</h2>
-        <div class="field"><span class="lbl">Shape</span><div class="seg" id="pShape"><button data-v="smooth">Smooth pulse</button><button data-v="rect">Rectangular</button><button data-v="asym">Not symmetric</button></div></div>
+      <div class="group" id="pGPulse"><h2>The pulse</h2>
         <div class="field"><label class="lbl" for="pW">Width <output id="pWo"></output></label><input type="range" id="pW" min="1" max="12" step="0.5"></div>
         <div class="field"><label class="lbl" for="pN">Number of samples N</label><select id="pN"><option>64</option><option>128</option><option>256</option><option>512</option></select></div>
-        <div class="field"><label class="lbl" for="pC">Centred on sample <output id="pCo"></output></label><input type="range" id="pC" min="0" max="511" step="1"></div>
         <label class="chk"><input type="checkbox" id="pPer"> Show the periodic copies (how the DFT sees it)</label>
       </div>
-      <div class="group"><h2>The phase</h2>
+      <div class="group" id="pGPhase"><h2>The phase</h2>
         <div class="field"><span class="lbl">Phase shown</span><div class="seg" id="pView"><button data-v="unwrap">Unwrapped</button><button data-v="wrap">Wrapped (−π to π)</button></div></div>
         <label class="chk"><input type="checkbox" id="pLock"> Lock the phase axes (the line tilts, the scale stays put)</label>
         <label class="chk"><input type="checkbox" id="pEq"> Show the other straight lines that fit</label>
         <label class="chk"><input type="checkbox" id="pMid"> Measure from the middle sample, N/2 (as Smith's figures do)</label>
-        <div class="field"><span class="lbl">Sign convention</span><div class="seg" id="pConv"><button data-v="smith">Standard: Im = −Σ x sin</button><button data-v="lec">Without the minus: +Σ x sin</button></div></div>
+        <div class="field"><span class="lbl">Sign of Im X[k]</span><div class="seg" id="pConv"><button data-v="smith">Standard: Im = −Σ x sin</button><button data-v="lec">Without the minus: +Σ x sin</button></div></div>
         <p class="hint">The DFT notes, Smith's book, the complex DFT, MATLAB and numpy all define Im X[k] with −sin. Try the other button to see why the sign matters: without the minus, every phase and every slope flips.</p>
       </div>
     </div>
     <div class="plots">
-      <div class="card stats" id="pStats"></div>
-      <div class="card plot"><div class="ptitle"><b id="pTT">Time domain</b><span class="key"><i style="background:var(--sig)"></i>the waveform</span><span class="key" id="pKper"><i style="background:var(--soft)"></i>periodic copies</span><span class="key"><i class="d" style="border-color:var(--sin)"></i>centre</span></div><canvas id="pcT"></canvas></div>
-      <div class="card plot"><div class="ptitle"><b id="pFT">Phase of the DFT</b><span class="key"><i style="background:var(--sig)"></i>DFT phase</span><span class="key" id="pKeq"><i class="d" style="border-color:var(--prod)"></i>other lines that fit (±2π or ±π at every bin)</span><span class="key"><i style="background:var(--band);height:10px"></i>no magnitude: phase undefined</span></div><canvas id="pcP" class="tall"></canvas>
-        <div class="subl">Magnitude (unchanged by shifting)</div><canvas id="pcM" class="mini"></canvas></div>
-      <p class="info" id="pInfo"></p>
-      <div class="card plot" id="pFilt"><div class="ptitle"><b>A rectangular pulse through an all-pass filter</b><span>the gain is 1 at every frequency; only the phase changes</span></div>
+      <div class="fit" id="pFiltG">
+      <div class="card plot g1" id="pFilt"><div class="ptitle"><b>A rectangular pulse through an all-pass filter</b><span>the gain is 1 at every frequency; only the phase changes</span></div>
         <div class="tctl">
           <div class="field"><span class="lbl">Filter phase</span><div class="seg" id="fType"><button data-v="lin">Linear</button><button data-v="curve">Non-linear</button></div></div>
           <div class="field"><label class="lbl" for="fD">Delay at low frequencies <output id="fDo"></output></label><input type="range" id="fD" min="0" max="80" step="1"></div>
           <div class="field"><label class="lbl" for="fE">Extra delay at Fs/2 <output id="fEo"></output></label><input type="range" id="fE" min="0" max="80" step="1"></div>
         </div>
-        <div class="subl"><b>Input and output</b> · <span class="key"><i style="background:var(--soft)"></i>input</span> <span class="key"><i style="background:var(--sig)"></i>output</span> <span class="key"><i class="d" style="border-color:var(--sin)"></i>input simply delayed</span></div>
+        <div class="subl"><b>Input and output</b> <span class="key"><i style="background:var(--soft)"></i>input</span> <span class="key"><i style="background:var(--sig)"></i>output</span> <span class="key"><i class="d" style="border-color:var(--sin)"></i>input simply delayed</span></div>
         <canvas id="fcT"></canvas>
-        <div class="pair2"><div><div class="subl"><b>Phase response</b> of the filter</div><canvas id="fcP" class="half"></canvas></div><div><div class="subl"><b>Delay of each frequency</b> (group delay, samples)</div><canvas id="fcG" class="half"></canvas></div></div>
+        <div class="pair2 grow"><div><div class="subl"><b>Phase response</b> of the filter</div><canvas id="fcP"></canvas></div><div><div class="subl"><b>Delay of each frequency</b> (group delay, samples)</div><canvas id="fcG"></canvas></div></div>
         <p class="info" id="fInfo"></p>
       </div>
-      <div class="card plot" id="pWhy"><div class="ptitle"><b>Why a shift gives a straight line</b><span>shift every sinusoid by the same number of samples</span></div>
+      </div>
+      <div class="fit" id="pPulseG">
+      <div class="card plot g1" id="pPulse"><div class="ptitle"><b id="pTT">A pulse and the phase of its DFT</b></div>
+        <div class="tctl">
+          <div class="field"><span class="lbl">Shape</span><div class="seg" id="pShape"><button data-v="smooth">Smooth pulse</button><button data-v="rect">Rectangular</button><button data-v="asym">Not symmetric</button></div></div>
+          <div class="field"><label class="lbl" for="pC">Centred on sample <output id="pCo"></output></label><input type="range" id="pC" min="0" max="511" step="1"></div>
+        </div>
+        <div class="side">
+          <div class="graphs">
+            <div class="subl"><b>Time domain</b> <span class="key"><i style="background:var(--sig)"></i>the waveform</span><span class="key" id="pKper"><i style="background:var(--soft)"></i>periodic copies</span><span class="key"><i class="d" style="border-color:var(--sin)"></i>centre</span></div>
+            <canvas id="pcT" class="g07"></canvas>
+            <div class="subl"><b id="pFT">Phase of the DFT</b> <span class="key"><i style="background:var(--sig)"></i>DFT phase</span><span class="key" id="pKeq"><i class="d" style="border-color:var(--prod)"></i>other lines that fit (±2π or ±π at every bin)</span><span class="key"><i style="background:var(--band);height:10px"></i>no magnitude: phase undefined</span></div>
+            <canvas id="pcP" class="g2"></canvas>
+            <div class="subl"><b>Magnitude</b> (unchanged by shifting)</div><canvas id="pcM" class="g05"></canvas>
+          </div>
+          <div class="stats vstats" id="pStats"></div>
+        </div>
+      </div>
+      </div>
+      <p class="info" id="pInfo"></p>
+      <div class="fit" id="pWhyG">
+      <div class="card plot g1" id="pWhy"><div class="ptitle"><b>Why a shift gives a straight line</b><span>shift every sinusoid by the same number of samples</span></div>
         <div class="tctl">
           <div class="field"><label class="lbl" for="wF">Frequency <output id="wFo"></output></label><input type="range" id="wF" min="0" max="0.5" step="0.0078125"></div>
           <div class="field"><label class="lbl" for="wD">Shift (samples) <output id="wDo"></output></label><input type="range" id="wD" min="-4" max="4" step="1"></div>
         </div>
-        <div class="pair2"><div><div class="subl"><span class="key"><i style="background:var(--soft)"></i>before</span> <span class="key"><i style="background:var(--sig)"></i>after the shift</span></div><canvas id="wcT" class="half"></canvas></div><div><div class="subl"><b>Phase change</b> against frequency, for this shift</div><canvas id="wcP" class="half"></canvas></div></div>
+        <div class="pair2 grow"><div><div class="subl"><span class="key"><i style="background:var(--soft)"></i>before</span> <span class="key"><i style="background:var(--sig)"></i>after the shift</span></div><canvas id="wcT"></canvas></div><div><div class="subl"><b>Phase change</b> against frequency, for this shift</div><canvas id="wcP"></canvas></div></div>
         <p class="info" id="wInfo"></p>
+      </div>
       </div>
     </div>
   </section>
   <section class="view" id="v5" hidden>
     <div class="card ctl">
-      <div class="group"><h2>The recording</h2>
-        <p class="hint" id="wHint">Two minutes of walking, recorded with phyphox on a phone in a trouser pocket: accelerometer and gyroscope, about 100 samples per second.</p>
-        <div class="presets"><label class="btn file">Load a phyphox file…<input type="file" id="wFile" accept=".zip,.csv,.txt"></label><button class="btn" id="wReset" hidden>Back to the lecture recording</button></div>
-        <p class="hint">Export from phyphox as CSV. Load the whole .zip, or the Accelerometer or Gyroscope .csv inside it. Your file stays on your computer.</p>
-        <p class="hint warnt" id="wMsg" hidden></p>
-      </div>
       <div class="group"><h2>The signal</h2>
         <div class="field"><span class="lbl">Sensor</span><div class="seg" id="wSens"><button data-v="a">Accelerometer</button><button data-v="g">Gyroscope</button></div></div>
-        <div class="field"><span class="lbl">Component</span><div class="seg" id="wComp"><button data-v="m">Size (all 3 axes)</button><button data-v="0">x</button><button data-v="1">y</button><button data-v="2">z</button></div></div>
+        <div class="field"><span class="lbl">Component</span><div class="seg" id="wComp"><button data-v="m">Magnitude (all 3 axes)</button><button data-v="0">x</button><button data-v="1">y</button><button data-v="2">z</button></div></div>
         <label class="chk"><input type="checkbox" id="wMean"> Remove the average (gravity and offsets)</label>
       </div>
       <div class="group"><h2>The analysis</h2>
         <div class="field"><label class="lbl" for="wLen">Segment sent to the DFT</label>
           <select id="wLen"><option value="1">1 s</option><option value="2">2 s</option><option value="4">4 s</option><option value="8">8 s</option><option value="16">16 s</option><option value="32">32 s</option><option value="64">64 s</option><option value="0">The whole recording</option></select></div>
         <div class="field"><label class="lbl" for="wSt">Segment starts at <output id="wSto"></output></label><input type="range" id="wSt" min="0" max="100" step="0.1"></div>
-        <p class="hint">Or click the overview plot to move the segment.</p>
+        <p class="hint">Or click the whole-recording plot to move the segment.</p>
         <div class="field"><span class="lbl">Window</span><div class="seg" id="wWin"><button data-v="rect">Rectangular</button><button data-v="hamming">Hamming</button><button data-v="blackman">Blackman</button></div></div>
         <div class="field"><span class="lbl">Frequency range</span><div class="seg" id="wFmax"><button data-v="5">0 to 5 Hz</button><button data-v="10">0 to 10 Hz</button><button data-v="25">0 to 25 Hz</button><button data-v="0">0 to Fs/2</button></div></div>
         <label class="chk"><input type="checkbox" id="wDb"> Magnitude in dB</label>
         <label class="chk"><input type="checkbox" id="wMark"> Mark multiples of the strongest low peak</label>
       </div>
+      <div class="group"><h2>The recording</h2>
+        <p class="hint" id="wHint">Two minutes of walking, recorded with phyphox on a phone in a trouser pocket: accelerometer and gyroscope, about 100 samples per second.</p>
+        <div class="presets"><label class="btn file">Load a phyphox file…<input type="file" id="wFile" accept=".zip,.csv,.txt"></label><button class="btn" id="wReset" hidden>Back to the lecture recording</button></div>
+        <p class="hint">Export from phyphox as CSV. Load the whole .zip, or the Accelerometer or Gyroscope .csv inside it. Your file stays on your computer.</p>
+        <p class="hint warnt" id="wMsg" hidden></p>
+      </div>
     </div>
     <div class="plots">
       <div class="card stats" id="wStats"></div>
-      <div class="card plot"><div class="ptitle"><b id="wOT">The whole recording</b><span class="key"><i style="background:var(--band2);height:10px"></i>segment sent to the DFT</span></div><canvas id="cWO" class="mini"></canvas></div>
-      <div class="card plot"><div class="ptitle"><b id="wTT">The segment</b></div><canvas id="cWT" class="mini"></canvas></div>
-      <div class="card plot"><div class="ptitle"><b>Frequency spectrum (magnitude)</b><span>point at (or tap) a peak to read it</span></div><canvas id="cWF" class="tall"></canvas></div>
+      <div class="fit">
+        <div class="row2 g05">
+          <div class="card plot"><div class="ptitle"><b id="wOT">The whole recording</b><span class="key"><i style="background:var(--band2);height:10px"></i>segment sent to the DFT</span></div><canvas id="cWO"></canvas></div>
+          <div class="card plot"><div class="ptitle"><b id="wTT">The segment</b></div><canvas id="cWT"></canvas></div>
+        </div>
+        <div class="card plot g2"><div class="ptitle"><b id="wFT">Frequency spectrum of the segment (magnitude)</b><span>point at (or tap) a peak to read it</span></div><canvas id="cWF"></canvas></div>
+      </div>
       <p class="info" id="wkInfo"></p>
     </div>
   </section>
   <footer id="foot1">Dr. Seán Mullery · Atlantic Technological University. Simulated data: blade-pass vibration and its harmonics, white noise, 1/f noise, mains interference and an 8th-order anti-alias filter, in a 65,536-sample (about 6.8 minute) recording. Works offline once downloaded.</footer>
   <footer id="foot2" hidden>Dr. Seán Mullery · Atlantic Technological University. Recordings: C5 on electric guitar and on trumpet, built into this page. You can load your own WAV files, which stay on your computer. Works offline once downloaded.</footer>
-  <footer id="foot3" hidden>Dr. Seán Mullery · Atlantic Technological University. Frequencies are given as a fraction of the sampling rate, as in Smith, chapter 9. The continuous curve is the DTFT of the windowed samples. Works offline once downloaded.</footer>
+  <footer id="foot3" hidden>Dr. Seán Mullery · Atlantic Technological University. Frequencies are given as a fraction of the sampling rate, as in Smith, chapter 9. The smooth curve (N → ∞) is what a DFT of unlimited length would show: the DTFT of the windowed samples, not the spectrum of the original signal. Works offline once downloaded.</footer>
   <footer id="foot4" hidden>Dr. Seán Mullery · Atlantic Technological University. Phase is computed from the DFT and unwrapped bin by bin. Shapes after Smith, chapter 10. Works offline once downloaded.</footer>
   <footer id="foot5" hidden>Dr. Seán Mullery · Atlantic Technological University. Recording made with phyphox (RWTH Aachen University) on a phone in a trouser pocket; only the sensor readings are built into this page. Files you load are read in your browser and never uploaded. Works offline once downloaded.</footer>
 </div>
@@ -1056,6 +1344,10 @@ if (!window.CAPF)
     const TAU = 2 * Math.PI;
     const AAfc = 72; // anti-alias filter: Butterworth cut-off (Hz)…
     const AAord = 8; // …and order
+    // Fixed axes, so a change in the settings shows as a change in the graph (not a new scale):
+    const T_LIM = 6; // time plot, ± this
+    const F_LIM = 0.8; // spectrum, 0 to this (dB: −50 to F_LIM_DB)
+    const F_LIM_DB = 0;
     // rpm, blades, damaged blade, worn bearing, anti-alias filter, mains hum,
     // noise level, random seed, segment length N, window, segments averaged M,
     // show one segment, labels, dB, time view, Large text
@@ -1311,7 +1603,7 @@ if (!window.CAPF)
       const fz = S.big ? 15 : 11;
       const ml = S.big ? 64 : 52;
       const mr = P.yr ? (S.big ? 48 : 40) : 12;
-      const mt = 12;
+      const mt = P.yl ? fz + 9 : 12; // room above the plot for the y axis title
       const mb = S.big ? 36 : 30;
       const pw = w - ml - mr;
       const ph = h - mt - mb;
@@ -1358,6 +1650,9 @@ if (!window.CAPF)
       c.textBaseline = "bottom";
       c.fillStyle = TK.muted;
       c.fillText(P.xl || "", ml + pw, h - 1);
+      // y axis titles: yl on the left, yrl on the right (for the right-hand scale)
+      yTitle(c, P.yl, 4, mt, fz, TK.ink, "left");
+      if (P.yr) yTitle(c, P.yrl, w - 4, mt, fz, TK.sin, "right");
       c.save();
       c.beginPath();
       c.rect(ml, mt, pw, ph);
@@ -1413,6 +1708,7 @@ if (!window.CAPF)
         c.setLineDash([]);
       }
       // labels last so they sit on top, on a faint panel, kept inside the plot
+      const taken = []; // label boxes already drawn: a label that would overlap one moves down a row
       for (const a of P.notes || []) {
         const xx = X(a.x);
         const yy = Y(a.y);
@@ -1421,6 +1717,9 @@ if (!window.CAPF)
         let tx = a.align === "right" ? xx - tw - 6 : a.align === "center" ? xx - tw / 2 : xx + 6;
         tx = Math.max(ml + 3, Math.min(ml + pw - tw - 3, tx));
         let ty = Math.max(mt + 2, yy - fz - 8);
+        const hit = () => taken.some((r) => tx - 3 < r[2] && tx + tw + 3 > r[0] && ty - 1 < r[3] && ty + fz + 3 > r[1]);
+        for (let k = 0; k < 6 && hit(); k++) ty = Math.min(mt + ph - fz - 4, ty + fz + 6);
+        taken.push([tx - 3, ty - 1, tx + tw + 3, ty + fz + 3]);
         c.fillStyle = TK.panel;
         c.globalAlpha = 0.85;
         c.fillRect(tx - 3, ty - 1, tw + 6, fz + 4);
@@ -1443,8 +1742,21 @@ if (!window.CAPF)
       c.strokeStyle = TK.line;
       c.strokeRect(ml + 0.5, mt + 0.5, pw, ph);
     }
-    function stat(k, v, cls) {
-      return `<div class="stat ${cls || ""}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+    // A reading: its label, the value, and (v2) a second line at full size explaining where it comes from.
+    // A y axis title, written level in the strip above the plot: from the left edge
+    // (align "left"), or ending at the right edge (align "right", for a right-hand scale).
+    function yTitle(c, t, x, mt, fz, color, align) {
+      if (!t) return;
+      c.save();
+      c.font = `600 ${fz}px ${TK.mono}`;
+      c.fillStyle = color || TK.ink;
+      c.textAlign = align || "left";
+      c.textBaseline = "bottom";
+      c.fillText(t, x, mt - 3);
+      c.restore();
+    }
+    function stat(k, v, cls, v2) {
+      return `<div class="stat ${cls || ""}"><div class="k">${k}</div><div class="v">${v}</div>${v2 ? `<div class="v2">${v2}</div>` : ""}</div>`;
     }
     function f2(v) {
       return tl(+v.toFixed(2));
@@ -1462,15 +1774,15 @@ if (!window.CAPF)
 
       // time plot: the first segment, its window, or both multiplied
       const seg = REC.x.slice(0, N);
-      let mx = 0;
-      for (const v of seg) mx = Math.max(mx, Math.abs(v));
-      mx *= 1.1;
+      const mx = T_LIM; // fixed axis
       const ser = [];
       if (S.tview !== "both") ser.push({ ys: seg, x0: 0, dx: 1, color: TK.sig, w: 1.3 });
       if ((S.tview !== "raw" && S.win !== "rect") || S.tview === "win")
         ser.push({ ys: Array.from(sp.w), x0: 0, dx: 1, color: TK.sin, dash: [6, 4], w: 2, right: true });
       if (S.tview === "both") ser.push({ ys: seg.map((v, i) => v * sp.w[i]), x0: 0, dx: 1, color: TK.cos, w: 1.4 });
       plot($("#cT"), {
+        yl: "vibration (arbitrary units)",
+        yrl: "window",
         x0: 0,
         x1: N - 1,
         y0: -mx,
@@ -1492,13 +1804,8 @@ if (!window.CAPF)
       const conv = (v) => (S.db ? 20 * Math.log10(Math.max(v, 1e-6)) : v);
       const avg = Array.from(sp.avg).map(conv);
       const one = Array.from(sp.first).map(conv);
-      let hi = 0;
-      for (let k = 1; k <= H; k++) {
-        hi = Math.max(hi, sp.avg[k]);
-        if (S.one) hi = Math.max(hi, sp.first[k]);
-      }
       const y0 = S.db ? -50 : 0;
-      const y1 = S.db ? Math.max(0, 20 * Math.log10(hi)) + 6 : Math.max(0.5, hi * 1.25);
+      const y1 = S.db ? F_LIM_DB : F_LIM; // fixed axis
       const ser2 = [];
       if (S.one) ser2.push({ ys: one, x0: 0, dx: df, color: TK.soft, w: 1.2 });
       ser2.push({ ys: avg, x0: 0, dx: df, color: TK.sig, w: 2 });
@@ -1532,6 +1839,7 @@ if (!window.CAPF)
         }
       }
       plot($("#cF"), {
+        yl: S.db ? "magnitude (dB)" : "magnitude (arbitrary units)",
         x0: 0,
         x1: 80,
         y0,
@@ -1560,14 +1868,15 @@ if (!window.CAPF)
       for (const k of ks) sd += (sp.avg[k] - mu) ** 2;
       sd = Math.sqrt(sd / Math.max(1, ks.length));
       $("#stats").innerHTML =
-        stat("Blade-pass frequency", `${f2(bpf)} Hz <small>= ${S.bl} × ${f2(fr)} rev/s</small>`) +
-        stat("Frequency resolution", `${f2(df)} Hz <small>= 160 / ${N}</small>`) +
-        stat("Spectrum points", `${H + 1}`) +
-        stat("Data used", `${sp.M} × ${N} <small>= ${f2((sp.M * N) / FS)} s</small>`) +
+        stat("Blade-pass frequency", `${f2(bpf)} Hz`, "", `= ${S.bl} blades × ${f2(fr)} rev/s`) +
+        stat("Frequency resolution", `${f2(df)} Hz`, "", `= 160 Hz / ${N} samples`) +
+        stat("Spectrum points, 0 to Fs/2", `${H + 1}`) +
+        stat("Data used, segments × samples", `${sp.M} × ${N}`, "", `= ${f2((sp.M * N) / FS)} s`) +
         stat(
           "Noise ripple",
-          `${((100 * sd) / mu).toFixed(0)}% <small>(÷ ${MM.sqrt(sp.M)} = ${f2(Math.sqrt(sp.M))})</small>`,
+          `${((100 * sd) / mu).toFixed(0)} %`,
           sp.M >= 50 ? "ok" : "",
+          `(divided by ${MM.sqrt(sp.M)} = ${f2(Math.sqrt(sp.M))})`,
         );
 
       // explanation
@@ -1685,7 +1994,7 @@ if (!window.CAPF)
       attributeFilter: ["data-theme"],
     });
     // plotting helpers for the other tabs
-    window.ATUPLOT = { plot, tokens: () => (tokens(), TK), ticks, tl, fft };
+    window.ATUPLOT = { plot, tokens: () => (tokens(), TK), ticks, tl, fft, yTitle };
     window.FANLAB = {
       S,
       redraw: () => schedule(false),
@@ -1712,8 +2021,8 @@ if (!window.CAPF)
     /* ---------- CONFIG ---------- */
     // the built-in recordings (data at the end of this script)
     const DEF = [
-      { name: "Guitar", who: "Mark", b64: D.guitarWav, col: "sin" },
-      { name: "Trumpet", who: "Michael", b64: D.trumpetWav, col: "sig" },
+      { name: "Guitar", who: "Mark", b64: D.guitarWav, col: "sin", icon: "🎸" },
+      { name: "Trumpet", who: "Michael", b64: D.trumpetWav, col: "sig", icon: "🎺" },
     ];
     // start (s after the note begins), time span shown (s), amplitude scale
     // ("common" / "own"), DFT segment (s), window, spectrum view ("full",
@@ -1803,7 +2112,7 @@ if (!window.CAPF)
       return {
         x,
         fs: fmt.fs,
-        meta: `${+(fmt.fs / 1000).toFixed(3)} kHz · ${af === 3 ? "float" : bits + "-bit"}${ch > 1 ? " · " + ch + " ch mixed" : ""}`,
+        meta: `${+(fmt.fs / 1000).toFixed(3)} kHz, ${af === 3 ? "float" : bits + "-bit"}${ch > 1 ? ", " + ch + " channels mixed" : ""}`,
         clip,
       };
     }
@@ -1841,7 +2150,18 @@ if (!window.CAPF)
           break;
         }
       }
-      SL[i] = { name, who, x, fs: w.fs, on, meta: w.meta, clip: w.clip, col: DEF[i].col, cache: {} };
+      SL[i] = {
+        name,
+        who,
+        x,
+        fs: w.fs,
+        on,
+        meta: w.meta,
+        clip: w.clip,
+        col: DEF[i].col,
+        icon: who ? DEF[i].icon : "",
+        cache: {},
+      };
     }
     function loadDefaults() {
       DEF.forEach((d, i) => mkSlot(i, parseWav(b64buf(d.b64)), d.name, d.who));
@@ -2064,17 +2384,24 @@ if (!window.CAPF)
     function lab(s) {
       return s.who ? `${s.name} (${s.who})` : s.name;
     }
+    // the recording's name with its icon (the built-in ones) and its colour swatch
+    function head(s) {
+      return `<i class="sw" style="background:var(--${s.col})"></i>${s.icon ? s.icon + " " : ""}${lab(s)}`;
+    }
     // The two signals against time.
     function drawTime(TK) {
       const ms = I.span <= 0.25; // show milliseconds when zoomed in
       const u = ms ? 1000 : 1;
+      // the axis is set by each recording's largest value from the note's start, so it stays put as the start moves
       const vis = [];
       for (const s of SL) {
         const a = s.on + Math.round(I.start * s.fs);
         const b = a + Math.round(I.span * s.fs);
-        let mx = 0;
-        for (let i = Math.max(0, a); i < Math.min(s.x.length, b); i++) mx = Math.max(mx, Math.abs(s.x[i]));
-        vis.push({ a, b, mx });
+        if (s.peak == null) {
+          s.peak = 0;
+          for (let i = s.on; i < s.x.length; i++) s.peak = Math.max(s.peak, Math.abs(s.x[i]));
+        }
+        vis.push({ a, b, mx: s.peak });
       }
       const common = Math.max(...vis.map((v) => v.mx), 1e-3);
       SL.forEach((s, i) => {
@@ -2099,6 +2426,7 @@ if (!window.CAPF)
           bands.push([t0, t1, TK.band2]);
         }
         G.plot(cv, {
+          yl: "amplitude (full scale = 1)",
           x0: I.start * u,
           x1: (I.start + I.span) * u,
           y0: -lim,
@@ -2107,11 +2435,10 @@ if (!window.CAPF)
           series: [{ ys: d.ys, x0, dx, color: TKc(TK, s), w: d.step === 1 ? 1.6 : 1 }],
           bands,
         });
+        const shown = I.span >= 1 ? `the signal over ${I.span} s` : `${G.tl(I.span * 1000)} ms of the signal`;
         $("#tl" + i).innerHTML =
-          `<i style="background:var(--${s.col})"></i><b>${lab(s)}</b> · Fs = ${kHz(s.fs)} kHz · ${I.amp === "common" ? "same scale as the other" : "scaled to fit"}`;
+          `${head(s)}: ${shown} <span class="note">(sampling rate ${kHz(s.fs)} kHz, ${I.amp === "common" ? "same amplitude scale as the other" : "amplitude scaled to its own largest value"})</span>`;
       });
-      $("#iTT").textContent =
-        I.span >= 1 ? `The signals over ${I.span} s` : `Zoomed in: ${G.tl(I.span * 1000)} ms of each signal`;
     }
     // The two spectra, in the chosen view.
     function drawSpec(TK, AN) {
@@ -2121,9 +2448,10 @@ if (!window.CAPF)
         const an = AN[i];
         const sp = spec(s, I.pad ? "pad" : "exact");
         const sub = $("#fl" + i);
+        $("#fh" + i).innerHTML = head(s);
         if (!sp) {
           G.plot(cv, { x0: 0, x1: 1, y0: 0, y1: 1, series: [] });
-          sub.innerHTML = `<b>${lab(s)}</b>: the recording ends before this segment`;
+          sub.innerHTML = `<b>Frequency spectrum</b>: the recording ends before this segment`;
           return;
         }
         const { mag, P, df, n } = sp;
@@ -2159,10 +2487,24 @@ if (!window.CAPF)
         const d = deci(mag, k0, k1 + 1, W);
         const ys = d.ys.map(conv);
         // y range from the largest value in view, ignoring the bins next to Fs/2
-        let hi = 0;
-        for (let k = Math.max(k0, 1); k <= k1; k++)
-          if ((k * df >= x0 && k * df <= x1 && Math.abs(k * df - s.fs / 2) > 2 * df) || I.view === "fund")
-            hi = Math.max(hi, mag[k]);
+        const hiIn = (m) => {
+          let h = 0;
+          const a = Math.max(0, Math.floor(x0 / m.df) - 1);
+          const b = Math.min(m.P - 1, Math.ceil(x1 / m.df) + 1);
+          for (let k = Math.max(a, 1); k <= b; k++)
+            if ((k * m.df >= x0 && k * m.df <= x1 && Math.abs(k * m.df - s.fs / 2) > 2 * m.df) || I.view === "fund")
+              h = Math.max(h, m.mag[k]);
+          return h;
+        };
+        let hi = hiIn(sp);
+        // …and the same view with the segment at the note's start (the loudest part), so the axis stays put as the start moves
+        if (I.start !== 0) {
+          const keep = I.start;
+          I.start = 0;
+          const sp0 = spec(s, I.pad ? "pad" : "exact");
+          I.start = keep;
+          if (sp0) hi = Math.max(hi, hiIn(sp0));
+        }
         hi = Math.max(hi, 1e-5);
         const y0 = I.db ? 20 * Math.log10(hi) - 80 : 0;
         const y1 = I.db ? 20 * Math.log10(hi) + 8 : hi * 1.22;
@@ -2232,25 +2574,40 @@ if (!window.CAPF)
             arrow: true,
           });
         }
-        G.plot(cv, { x0: x0 / unit, x1: x1 / unit, y0, y1, xl, series: ser, vl, notes, bands });
-        sub.innerHTML = `<i style="background:var(--${s.col})"></i><b>${lab(s)}</b> · ${n.toLocaleString("en")}-sample segment · ${I.pad ? `zero-padded to ${P.toLocaleString("en")} points` : `${n.toLocaleString("en")}-point DFT`} · Δf = ${f2(s.fs / n)} Hz`;
+        G.plot(cv, {
+          yl: I.db ? "magnitude (dB)" : "magnitude (full scale = 1)",
+          x0: x0 / unit,
+          x1: x1 / unit,
+          y0,
+          y1,
+          xl,
+          series: ser,
+          vl,
+          notes,
+          bands,
+        });
+        const vt = {
+          full: "The whole DFT output, 0 to Fs",
+          half: "Frequency spectrum, 0 to Fs/2",
+          harm: "Frequency spectrum: the harmonics",
+          fund: "Frequency spectrum, zoomed in on the fundamental",
+        }[I.view];
+        sub.innerHTML = `<b>${vt}</b> <span class="note">(${n.toLocaleString("en")}-sample segment, ${I.pad ? `zero-padded to ${P.toLocaleString("en")} points` : `${n.toLocaleString("en")}-point DFT`})</span>`;
+        $("#iFK" + i).innerHTML =
+          I.view === "fund"
+            ? '<i class="d" style="border-color:var(--muted)"></i>nearest note, equal temperament (A4 = 440 Hz)'
+            : "";
       });
-      $("#iFT").textContent = {
-        full: "The whole DFT output, 0 to Fs",
-        half: "Frequency spectrum, 0 to Fs/2",
-        harm: "The harmonics",
-        fund: "Zoomed in on the fundamental",
-      }[I.view];
-      $("#iFK").innerHTML =
-        I.view === "fund"
-          ? '<i class="d" style="border-color:var(--muted)"></i>nearest note, equal temperament (A4 = 440 Hz)'
-          : "";
     }
-    // The harmonic fingerprint: each harmonic ÷ the fundamental, as bars
-    // (those beyond K, not in the rebuilt sound, faded).
+    // The harmonic fingerprint of each recording, beside its spectrum: each
+    // harmonic's amplitude divided by the fundamental's, as bars (those
+    // beyond K, not in the rebuilt sound, faded). Both use the same fixed
+    // axis (0 to 2.5, or −60 to +12 dB), so they can be compared.
     function drawBars(TK, AN) {
       if (window.__BARS) window.__BARS(AN.map((a, i) => (a && SL[i] ? { name: SL[i].name, rel: a.rel } : null)));
-      const cv = $("#cH");
+      AN.forEach((a, i) => drawBar(TK, $("#cH" + i), a, SL[i]));
+    }
+    function drawBar(TK, cv, a, s) {
       const dpr = window.devicePixelRatio || 1;
       const w = cv.clientWidth;
       const h = cv.clientHeight;
@@ -2264,25 +2621,17 @@ if (!window.CAPF)
       c.clearRect(0, 0, w, h);
       const big = document.body.classList.contains("big");
       const fz = big ? 15 : 11;
-      const ml = big ? 64 : 52;
-      const mr = 12;
-      const mt = 12;
+      const ml = big ? 56 : 44;
+      const mr = 10;
+      const mt = fz + 9; // room above the plot for the y axis title
       const mb = big ? 36 : 30;
       const pw = w - ml - mr;
       const ph = h - mt - mb;
       const conv = (v) => (I.db ? 20 * Math.log10(Math.max(v, 1e-4)) : v);
-      let mx = 1;
-      AN.forEach(
-        (a) =>
-          a &&
-          a.rel.forEach((v) => {
-            if (v) mx = Math.max(mx, v);
-          }),
-      );
       const y0 = I.db ? -60 : 0;
-      const y1 = I.db ? Math.max(6, Math.ceil(conv(mx) / 6) * 6 + 3) : Math.max(1.2, mx * 1.15);
-      const Y = (v) => mt + (1 - (v - y0) / (y1 - y0)) * ph;
-      const gw = pw / 10; // one group per harmonic
+      const y1 = I.db ? 12 : 2.5;
+      const Y = (v) => mt + (1 - (Math.min(y1, v) - y0) / (y1 - y0)) * ph; // bars taller than the axis stop at the top
+      const gw = pw / 10; // one bar per harmonic
       c.font = `${fz}px ${TK.mono}`;
       c.lineWidth = 1;
       c.textAlign = "right";
@@ -2301,28 +2650,24 @@ if (!window.CAPF)
       c.textBaseline = "top";
       for (let hh = 1; hh <= 10; hh++) {
         c.fillStyle = TK.muted;
-        c.fillText(hh === 1 ? "1 (f0)" : String(hh), ml + (hh - 0.5) * gw, mt + ph + 5);
+        c.fillText(String(hh), ml + (hh - 0.5) * gw, mt + ph + 5);
       }
       c.textAlign = "right";
       c.textBaseline = "bottom";
-      c.fillText(
-        I.db ? "harmonic number · dB relative to the fundamental" : "harmonic number · size ÷ fundamental",
-        ml + pw,
-        h - 1,
-      );
-      const bw = gw * 0.36;
-      AN.forEach((a, i) => {
-        if (!a) return;
-        c.fillStyle = TKc(TK, SL[i]);
+      c.fillText("harmonic number", ml + pw, h - 1);
+      G.yTitle(c, I.db ? "level (dB)" : "relative amplitude", 4, mt, fz, TK.ink, "left");
+      const bw = gw * 0.62;
+      if (a) {
+        c.fillStyle = TKc(TK, s);
         a.rel.forEach((v, hh) => {
           if (v == null) return;
-          const x = ml + hh * gw + gw / 2 + (i ? 2 : -2 - bw); // first recording left of centre, second right
+          const x = ml + hh * gw + (gw - bw) / 2;
           const yt = Y(Math.max(y0, conv(v)));
           c.globalAlpha = hh < I.K ? 1 : 0.28;
           c.fillRect(x, yt, bw, Y(y0) - yt);
         });
-      });
-      // the fundamental's level, dashed
+      }
+      // the fundamental's level, dashed, with its label on top
       c.globalAlpha = 1;
       const yr = Math.round(Y(I.db ? 0 : 1)) + 0.5;
       c.strokeStyle = TK.ink;
@@ -2334,51 +2679,44 @@ if (!window.CAPF)
       c.setLineDash([]);
       if (!window.CAP_NOREF) {
         c.font = `600 ${fz}px ${TK.mono}`;
+        const t = "= fundamental";
+        const tw = c.measureText(t).width;
+        c.fillStyle = TK.panel;
+        c.globalAlpha = 0.85;
+        c.fillRect(ml + pw - tw - 8, yr - fz - 6, tw + 6, fz + 4);
+        c.globalAlpha = 1;
         c.textAlign = "right";
         c.textBaseline = "bottom";
         c.fillStyle = TK.ink;
-        c.fillText("= fundamental", ml + pw - 4, yr - 3);
+        c.fillText(t, ml + pw - 4, yr - 3);
       }
       c.strokeStyle = TK.line;
       c.strokeRect(ml + 0.5, mt + 0.5, pw, ph);
     }
-    // a stat tile with a coloured edge for its recording
-    function stat(k, v, col) {
-      return `<div class="stat" style="border-left:3px solid var(--${col})"><div class="k">${k}</div><div class="v">${v}</div></div>`;
-    }
+    // one label–value pair (they never split across lines)
+    const pr = (k, v, cls) => `<div class="pr ${cls || ""}"><span>${k}</span><b>${v}</b></div>`;
     function draw() {
       const TK = G.tokens();
       const AN = SL.map(analyse);
       drawTime(TK);
       drawSpec(TK, AN);
       drawBars(TK, AN);
-      let st = "";
-      SL.forEach((s, i) => {
-        const a = AN[i];
-        if (!a) {
-          st += stat(s.name, "no clear pitch", s.col);
-          return;
-        }
-        const nt = note(a.f0);
-        st +=
-          stat(`${s.name}: fundamental`, `${f1(a.f0)} Hz <small>period ${f2(1000 / a.f0)} ms</small>`, s.col) +
-          stat(
-            `${s.name}: nearest note`,
-            `${nt.name} <small>${nt.cents === 0 ? "in tune" : Math.abs(nt.cents) + " cents " + (nt.cents > 0 ? "sharp" : "flat")}</small>`,
-            s.col,
-          );
-      });
+      // one box per recording: its fundamental, period, nearest note, tuning and frequency resolution
       const sg = SL.map(segment);
-      st += stat(
-        "Frequency resolution, Fs / N",
-        SL.map((s, i) => `<small>${s.name.slice(0, 1)}</small> ` + (sg[i] ? `${f2(s.fs / sg[i].n)} Hz` : "–")).join(
-          " · ",
-        ),
-        "muted",
-      );
-      $("#iStats").innerHTML = st;
-      $("#hk0").textContent = SL[0].name;
-      $("#hk1").textContent = SL[1].name;
+      $("#iStats").innerHTML = SL.map((s, i) => {
+        const a = AN[i];
+        let b = "";
+        if (a) {
+          const nt = note(a.f0);
+          b +=
+            pr("Fundamental", `${f1(a.f0)} Hz`) +
+            pr("Period", `${f2(1000 / a.f0)} ms`) +
+            pr("Nearest note", nt.name) +
+            pr("Tuning", nt.cents === 0 ? "in tune" : `${Math.abs(nt.cents)} cents ${nt.cents > 0 ? "sharp" : "flat"}`);
+        } else b += pr("Fundamental", "no clear pitch", "warn");
+        b += pr("Frequency resolution", sg[i] ? `${f2(s.fs / sg[i].n)} Hz` : "–");
+        return `<div class="istat" style="--c:var(--${s.col})"><h3>${s.icon ? s.icon + " " : ""}${lab(s)}</h3><div class="prs">${b}</div></div>`;
+      }).join("");
       $("#iInfo").innerHTML = explain(AN);
     }
     // The explanation, for the time view and the spectrum view; some
@@ -2412,11 +2750,11 @@ if (!window.CAPF)
       else if (I.view === "half")
         x += `<b>0 to Fs/2</b> is the part of the spectrum that carries information. Almost all of the energy sits in a few narrow peaks well below 5 kHz. `;
       else if (I.view === "harm" && ga && ta) {
-        x += `<b>Harmonics:</b> the peaks sit at whole-number multiples of each fundamental, marked 2, 3, 4 and so on. The relative sizes of these harmonics are what make two instruments sound different on the same note (see the fingerprint below). `;
+        x += `<b>Harmonics:</b> the peaks sit at whole-number multiples of each fundamental, marked 2, 3, 4 and so on. The relative amplitudes of these harmonics are what make two instruments sound different on the same note: see the bars beside each spectrum, each harmonic's amplitude divided by the fundamental's. `;
         SL.forEach((s, i) => {
           const big = AN[i].rel.map((v, h) => (v > 1 ? h + 1 : 0)).filter(Boolean);
           if (big.length)
-            x += `For the ${s.name.toLowerCase()}, harmonic${big.length > 1 ? "s" : ""} ${big.join(", ")} ${big.length > 1 ? "are" : "is"} larger than the fundamental. `;
+            x += `For the ${s.name.toLowerCase()}, harmonic${big.length > 1 ? "s" : ""} ${big.join(", ")} ${big.length > 1 ? "have" : "has"} a larger amplitude than the fundamental. `;
         });
         if (dflt && Math.abs(ga.f0 / ta.f0 - 0.5) < 0.03)
           x += `The guitar's fundamental is half the trumpet's, so only every second guitar harmonic lines up with a trumpet harmonic. Guitar music is written an octave above the pitch that sounds, so a written C5 sounds as C4. `;
@@ -2586,6 +2924,9 @@ if (!window.CAPF)
         (b.onclick = () => {
           const n = +b.dataset.s;
           set(Object.assign({ step: n }, STEPS[n]), true);
+          // steps 1 and 2 are about the signals, 3 to 5 about the spectra
+          if (n <= 2) window.SPLAYOUT.go("#iTimeG", "#iGTime");
+          else window.SPLAYOUT.go("#iFreqG", "#iGAna");
         }),
     );
     [0, 1].forEach((i) => {
@@ -2611,7 +2952,7 @@ if (!window.CAPF)
               const d = ab.getChannelData(k);
               for (let j = 0; j < x.length; j++) x[j] += d[j] / ch;
             }
-            w = { x, fs: ab.sampleRate, meta: `${kHz(ab.sampleRate)} kHz · decoded`, clip: 0 };
+            w = { x, fs: ab.sampleRate, meta: `${kHz(ab.sampleRate)} kHz, decoded`, clip: 0 };
           }
           if (w.x.length < w.fs * 0.1) throw 0;
           mkSlot(i, w, f.name.replace(/\.[^.]+$/, "").slice(0, 28) || "Recording", "");
@@ -2633,7 +2974,7 @@ if (!window.CAPF)
     };
     $("#big").addEventListener("change", () => schedule());
     const ro = new ResizeObserver(() => schedule());
-    ["#cT0", "#cT1", "#cF0", "#cF1", "#cH"].forEach((s) => ro.observe($(s)));
+    ["#cT0", "#cT1", "#cF0", "#cF1", "#cH0", "#cH1"].forEach((s) => ro.observe($(s)));
     if (window.matchMedia) {
       const mq = window.matchMedia("(prefers-color-scheme: dark)");
       mq.addEventListener && mq.addEventListener("change", () => schedule());
@@ -2659,7 +3000,7 @@ if (!window.CAPF)
 
     /* ---------- CONFIG ---------- */
     // tone 1 and 2 frequencies, tone 2 on, tone 2 level (dB), samples kept L,
-    // DFT length N, window, continuous curve, dB, zoom (width of the view), guided step
+    // DFT length N, window, the smooth curve (N → ∞), dB, zoom (width of the view), guided step
     const START = {
       f1: 0.225,
       f2: 0.237,
@@ -2769,7 +3110,7 @@ if (!window.CAPF)
       for (const v of w) sw += v;
       return { x, raw, w, sw };
     }
-    // The continuous curve (DTFT) at frequencies fs, scaled so a tone of
+    // The smooth curve (N → ∞), the DTFT, at frequencies fs, scaled so a tone of
     // amplitude A peaks at A: |Σ x[n]·e^(−j2πfn)| × 2/sw. The complex
     // exponential is stepped by multiplication rather than calling cos/sin each sample.
     function dtft(x, sw, fs) {
@@ -2878,6 +3219,8 @@ if (!window.CAPF)
       if (N > L) ser.push({ ys: [0, 0], x0: L, dx: N - 1 - L, color: TK.muted, w: 2.5 });
       const amp = 1 + A2();
       G.plot($("#rcT"), {
+        yl: "amplitude",
+        yrl: "window",
         x0: 0,
         x1: N - 1,
         y0: -amp * 1.1,
@@ -2919,7 +3262,25 @@ if (!window.CAPF)
       ser2.push({ ys: sv, x0: k0 / N, dx: 1 / N, color: TK.sig, w: inview > 600 ? 1.2 : 1.6, dots: inview <= 260 });
       const vl = [{ x: R.f1, color: TK.sin, dash: [4, 4] }];
       if (R.t2) vl.push({ x: R.f2, color: TK.sin, dash: [4, 4] });
-      G.plot(cv, { x0, x1, y0, y1, xl: "frequency (fraction of the sampling rate)", series: ser2, vl });
+      // each tone labelled at the top of its dashed line (so a step can say where to look)
+      const notes = [];
+      const lo = R.t2 && R.f2 < R.f1;
+      const yt = y0 + (y1 - y0) * 0.99;
+      if (R.f1 >= x0 && R.f1 <= x1)
+        notes.push({ x: R.f1, y: yt, t: "tone 1", color: TK.sin, align: R.t2 ? (lo ? "left" : "right") : "center" });
+      if (R.t2 && R.f2 >= x0 && R.f2 <= x1)
+        notes.push({ x: R.f2, y: yt, t: `tone 2 (${fmt(R.f2)})`, color: TK.sin, align: lo ? "right" : "left" });
+      G.plot(cv, {
+        yl: R.db ? "magnitude (dB)" : "magnitude",
+        x0,
+        x1,
+        y0,
+        y1,
+        xl: "frequency (fraction of the sampling rate)",
+        series: ser2,
+        vl,
+        notes,
+      });
       $("#rKc").hidden = !R.curve;
       $("#rKs").textContent = `DFT samples (${H + 1} from 0 to 0.5, spacing 1/${N})`;
 
@@ -2963,6 +3324,7 @@ if (!window.CAPF)
         return a;
       };
       G.plot($("#rcW"), {
+        yl: "window value",
         x0: 0,
         x1: 1,
         y0: -0.05,
@@ -2971,6 +3333,7 @@ if (!window.CAPF)
         series: ord(shapes),
       });
       G.plot($("#rcWS"), {
+        yl: "level (dB)",
         x0: -12,
         x1: 12,
         y0: -120,
@@ -2980,12 +3343,12 @@ if (!window.CAPF)
         xticks: [-12, -8, -4, 0, 4, 8, 12],
       });
       $("#rTab").innerHTML =
-        `<table><thead><tr><th>Window</th><th>Main lobe width</th><th>Highest side lobe</th><th>Worst amplitude error</th></tr></thead><tbody>${Object.keys(
+        `<table><thead><tr><th>Window</th><th>Main-lobe width, null to null (bins of 1/L)</th><th>Highest side lobe (dB)</th><th>Worst amplitude error (dB)</th></tr></thead><tbody>${Object.keys(
           WN,
         )
           .map(
             (t) =>
-              `<tr${t === R.win ? ' class="on"' : ""}><td><i style="background:var(--${WC[t]})"></i>${WN[t]}</td><td>${f2(WP[t].main)} bins</td><td>${db(WP[t].side)}</td><td>${db(WP[t].scal)}</td></tr>`,
+              `<tr${t === R.win ? ' class="on"' : ""}><td><i style="background:var(--${WC[t]})"></i>${WN[t]}</td><td>${f2(WP[t].main)}</td><td>${db(WP[t].side)}</td><td>${db(WP[t].scal)}</td></tr>`,
           )
           .join("")}</tbody></table>
     <p class="hint">Main lobe: null to null, in bins of 1/L (wider = poorer resolution). Side lobes: the leakage tails. Amplitude error: how low the highest DFT sample reads when a tone falls halfway between two bins.</p>`;
@@ -2993,16 +3356,21 @@ if (!window.CAPF)
       // stats and the two-factor check
       let st = "";
       let info = "";
-      const stat = (k, v, c) => `<div class="stat ${c || ""}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
-      st += stat("Bin spacing (DFT length)", `${fmt(1 / N)} <small>= 1/${N}</small>`);
+      const stat = (k, v, c, v2) =>
+        `<div class="stat ${c || ""}"><div class="k">${k}</div><div class="v">${v}</div>${v2 ? `<div class="v2">${v2}</div>` : ""}</div>`;
+      st += stat("Bin spacing, 1/N (fraction of the sampling rate)", fmt(1 / N), "", `= 1 / ${N}`);
       st += stat(
-        "Main lobe (signal length, window)",
-        `${fmt(WP[R.win].main / L)} <small>≈ ${f2(WP[R.win].main)}/${L}</small>`,
+        "Main-lobe width, null to null (fraction of the sampling rate)",
+        fmt(WP[R.win].main / L),
+        "",
+        `≈ ${f2(WP[R.win].main)} / ${L}, with L = ${L} samples kept`,
       );
       const k1f = R.f1 * N;
       st += stat(
-        "Tone 1 in bins",
-        `${f2(k1f)} <small>${Math.abs(k1f - Math.round(k1f)) < 1e-6 ? "on a basis function" : "between basis functions"}</small>`,
+        "Tone 1 frequency, in bins (frequency × N)",
+        f2(k1f),
+        "",
+        Math.abs(k1f - Math.round(k1f)) < 1e-6 ? "on a basis function" : "between basis functions",
       );
       // peak reading for tone 1: the highest DFT sample within a bin of it
       let pk = 0;
@@ -3011,12 +3379,13 @@ if (!window.CAPF)
       const solo = !R.t2 || Math.abs(R.f2 - R.f1) > (3 * WP[R.win].main) / L; // tone 2 far enough away not to disturb it
       if (solo)
         st += stat(
-          "Highest DFT sample at tone 1",
-          `${pk.toFixed(2)} <small>true 1.00 (${db(20 * Math.log10(pk))})</small>`,
+          "Tone 1: highest DFT sample (true amplitude 1.00)",
+          pk.toFixed(2),
           Math.abs(20 * Math.log10(pk)) < 0.2 ? "ok" : "",
+          `= ${db(20 * Math.log10(pk))}`,
         );
       let twoD = null; // resolved in the DFT samples? (see resolved())
-      let twoC = null; // resolved in the continuous curve?
+      let twoC = null; // resolved in the smooth curve (N → ∞)?
       const far = R.t2 && Math.abs(R.f2 - R.f1) > (4 * WP[R.win].main) / L;
       // two tones of similar size, close together: are they resolved?
       if (R.t2 && A2() >= 0.25 && !far) {
@@ -3037,9 +3406,9 @@ if (!window.CAPF)
         const gq = grid(lo2, hi3, 800);
         twoC = resolved(dtft(S0.x, S0.sw, gq), gq, fa, fb);
         const yn = (r) => (r === 1 ? "Yes" : r === 2 ? "No: two bumps, but not at the tones" : "No");
-        st += stat("Tone separation", `${fmt(sep)} <small>= ${f2(sep * N)} bins</small>`);
+        st += stat("Tone separation (fraction of the sampling rate)", fmt(sep), "", `= ${f2(sep * N)} bins of 1/N`);
         st += stat("Two peaks in the DFT samples?", yn(twoD), twoD === 1 ? "ok" : "warn");
-        st += stat("Two peaks in the continuous curve?", yn(twoC), twoC === 1 ? "ok" : "warn");
+        st += stat("Two peaks in the smooth curve (N → ∞)?", yn(twoC), twoC === 1 ? "ok" : "warn");
       }
       // two tones far apart: read each one's peak
       let pk2 = null;
@@ -3050,13 +3419,16 @@ if (!window.CAPF)
           pk2 = Math.max(pk2, mag[k]);
         pk2 /= A2();
         st += stat(
-          "Tone 2 in bins",
-          `${f2(k2f)} <small>${Math.abs(k2f - Math.round(k2f)) < 1e-6 ? "on a basis function" : "between basis functions"}</small>`,
+          "Tone 2 frequency, in bins (frequency × N)",
+          f2(k2f),
+          "",
+          Math.abs(k2f - Math.round(k2f)) < 1e-6 ? "on a basis function" : "between basis functions",
         );
         st += stat(
-          "Highest DFT sample at tone 2",
-          `${pk2.toFixed(2)} <small>true 1.00 (${db(20 * Math.log10(pk2))})</small>`,
+          "Tone 2: highest DFT sample divided by its amplitude (true 1.00)",
+          pk2.toFixed(2),
           Math.abs(20 * Math.log10(pk2)) < 0.2 ? "ok" : "",
+          `= ${db(20 * Math.log10(pk2))}`,
         );
       }
       // a weak tone 2: tone 1's leakage at tone 2 (within half a bin), with tone 2 left out
@@ -3068,11 +3440,8 @@ if (!window.CAPF)
         let m = 0;
         for (const v of lk) m = Math.max(m, v);
         leak = 20 * Math.log10(m);
-        st += stat(
-          "Leakage from tone 1 at tone 2",
-          `${db(leak)} <small>tone 2 is ${db(R.a2)}</small>`,
-          R.a2 > leak + 6 ? "ok" : "warn",
-        );
+        st += stat("Tone 2 level", db(R.a2));
+        st += stat("Leakage from tone 1 at tone 2's frequency", db(leak), R.a2 > leak + 6 ? "ok" : "warn");
       }
       $("#rStats").innerHTML = st;
 
@@ -3080,9 +3449,9 @@ if (!window.CAPF)
       if (twoD !== null) {
         if (twoD === 1) info += `<b>Resolved:</b> the DFT samples show two separate peaks at the two tones. `;
         else if (twoC === 1)
-          info += `<b>Factor 1, the DFT length:</b> the continuous curve has two peaks, but the DFT samples are ${fmt(1 / N)} apart and too coarse to show the dip between them. A longer DFT fixes this, and the extra length can be zero-padding. `;
+          info += `<b>Factor 1, the DFT length:</b> the smooth curve (N → ∞) has two peaks, but the DFT samples are ${fmt(1 / N)} apart and too coarse to show the dip between them. A longer DFT fixes this, and the extra length can be zero-padding. `;
         else
-          info += `<b>Factor 2, the signal length:</b> even the continuous curve ${twoC === 2 ? "does not show the two tones (its bumps are not at the tone frequencies)" : "has only one peak"}. The tones are closer than the main lobe of a ${L}-sample ${wn(R.win)} window (about ${fmt(WP[R.win].main / L)}). Zero-padding only samples this curve more finely and cannot split it. You need more signal${R.win !== "rect" ? ", or a window with a narrower main lobe" : ""}. `;
+          info += `<b>Factor 2, the signal length:</b> even the smooth curve (N → ∞) ${twoC === 2 ? "does not show the two tones (its bumps are not at the tone frequencies)" : "has only one peak"}. The tones are closer than the main lobe of a ${L}-sample ${wn(R.win)} window (about ${fmt(WP[R.win].main / L)}). Zero-padding only samples this curve more finely and cannot split it. You need more signal${R.win !== "rect" ? ", or a window with a narrower main lobe" : ""}. `;
         if (R.N > R.L)
           info += `Here N = ${N} but only ${L} samples are real: the DFT length and the signal length are not the same thing. `;
       }
@@ -3168,6 +3537,7 @@ if (!window.CAPF)
         { x: V / 2, y: amp * 0.97, t: "for ever →", color: TK.muted, align: "right" },
       ];
       G.plot($("#tc1"), {
+        yl: "amplitude",
         x0,
         x1: V / 2,
         y0: -amp,
@@ -3177,6 +3547,7 @@ if (!window.CAPF)
         notes: edge,
       });
       G.plot($("#tc2"), {
+        yl: "window value",
         x0,
         x1: V / 2,
         y0: -0.15,
@@ -3186,6 +3557,7 @@ if (!window.CAPF)
         bands: [[Math.max(x0, st), Math.min(V / 2, st + L - 1), TK.band2]],
       });
       G.plot($("#tc3"), {
+        yl: "amplitude",
         x0,
         x1: V / 2,
         y0: -amp,
@@ -3198,6 +3570,17 @@ if (!window.CAPF)
         bands: [[Math.max(x0, st), Math.min(V / 2, st + L - 1), TK.band2]],
       });
       $("#tw2").textContent = R.win === "rect" ? "The rectangular window: 1 inside" : `The ${wn(R.win)} window`;
+      // this panel's own readings, beside the animation
+      const rs = (k, v, v2) =>
+        `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div>${v2 ? `<div class="v2">${v2}</div>` : ""}</div>`;
+      $("#tReads").innerHTML =
+        rs("Window length L (samples kept)", L.toLocaleString("en")) +
+        rs(
+          "Main-lobe width, null to null (fraction of the sampling rate)",
+          fmt(WP[R.win].main / L),
+          `≈ ${f2(WP[R.win].main)} / ${L.toLocaleString("en")}`,
+        ) +
+        rs("Window", WN[R.win]);
       $("#tk3").textContent = `${L.toLocaleString("en")} samples`;
 
       // frequency side
@@ -3230,6 +3613,7 @@ if (!window.CAPF)
       const ar = [{ x: R.f1, y: conv(1), t: "▲", color: TK.sig, align: "center" }];
       if (R.t2 && a2 > 0) ar.push({ x: R.f2, y: conv(a2), t: "▲", color: TK.sig, align: "center" });
       G.plot($("#tc4"), {
+        yl: R.db ? "magnitude (dB)" : "magnitude",
         x0: f0,
         x1: f1,
         y0,
@@ -3239,6 +3623,7 @@ if (!window.CAPF)
         notes: ar.map((o) => Object.assign({}, o, { y: o.y + (y1 - y0) * 0.02 })),
       });
       G.plot($("#tc5"), {
+        yl: R.db ? "magnitude (dB)" : "magnitude",
         x0: -hw,
         x1: hw,
         y0,
@@ -3247,6 +3632,7 @@ if (!window.CAPF)
         series: [{ ys: ws.map(conv), x0: -hw, dx: hw / (P >> 1), color: TK.sin, w: 1.6 }],
       });
       G.plot($("#tc6"), {
+        yl: R.db ? "magnitude (dB)" : "magnitude",
         x0: f0,
         x1: f1,
         y0,
@@ -3387,7 +3773,19 @@ if (!window.CAPF)
     // tone 1 onto the nearest bin, or exactly halfway between two
     $("#rOn").onclick = () => set({ f1: Math.round(R.f1 * R.N) / R.N });
     $("#rHalf").onclick = () => set({ f1: (Math.floor(R.f1 * R.N) + 0.5) / R.N });
-    // step 7 also resets the truncation panel and scrolls to it
+    // the control each step is about, kept in view in the controls column
+    const STEP_CTL = {
+      1: "#rL",
+      2: "#rL",
+      3: "#rN",
+      4: "#rL",
+      5: "#rF1",
+      6: "#rWin",
+      8: "#rCurve",
+      9: "#rA2",
+      10: "#rWin",
+    };
+    // step 7 resets the truncation panel and brings it into view; the others bring up the spectrum
     document.querySelectorAll("#rSteps button").forEach(
       (b) =>
         (b.onclick = () => {
@@ -3398,17 +3796,16 @@ if (!window.CAPF)
             TR.pos = 0;
             TR.V = 1024;
             stopGrow();
-            setTimeout(() => {
-              try {
-                $("#truncCard").scrollIntoView({ behavior: window.RM() ? "auto" : "smooth", block: "start" });
-              } catch (e) {}
-            }, 60);
+            window.SPLAYOUT.go("#truncG", null);
+          } else {
+            const c = $(STEP_CTL[n]);
+            window.SPLAYOUT.go("#rMainG", c ? c.closest(".field") || c.closest("label") || c : null);
           }
         }),
     );
     $("#big").addEventListener("change", () => schedule());
     const ro = new ResizeObserver(() => schedule());
-    ["#rcT", "#rcF", "#rcW", "#rcWS", "#tc1", "#tc6"].forEach((s) => ro.observe($(s)));
+    document.querySelectorAll("#v3 canvas").forEach((c) => ro.observe(c));
     if (window.matchMedia) {
       const mq = window.matchMedia("(prefers-color-scheme: dark)");
       mq.addEventListener && mq.addEventListener("change", () => schedule());
@@ -3463,6 +3860,8 @@ if (!window.CAPF)
 
     /* ---------- MODEL ---------- */
     const tl = (v) => G.tl(+(+v).toFixed(2));
+    // the exact value, up to 7 decimals (for frequencies such as 1/32 = 0.03125), true minus sign
+    const ex = (v) => String(+(+v).toFixed(7)).replace("-", "−");
     const wrap = (a) => a - TAU * Math.floor((a + PI) / TAU); // into −π … π
     const sg = () => (P.conv === "lec" ? 1 : -1); // phase of a delay d is sg()·2π·f·d
 
@@ -3553,8 +3952,12 @@ if (!window.CAPF)
       }
       return { slope, rms: n ? Math.sqrt(dev / n) : 0 };
     }
-    function stat(k, v, c) {
-      return `<div class="stat ${c || ""}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+    // A reading: its label, the value, and (v2) more lines at full size explaining it.
+    function stat(k, v, c, ...v2) {
+      return `<div class="stat ${c || ""}"><div class="k">${k}</div><div class="v">${v}</div>${v2
+        .filter(Boolean)
+        .map((x) => `<div class="v2">${x}</div>`)
+        .join("")}</div>`;
     }
 
     /* ---------- the pulse and its phase ---------- */
@@ -3581,6 +3984,7 @@ if (!window.CAPF)
           ]
         : [];
       G.plot($("#pcT"), {
+        yl: "amplitude",
         x0: P.per ? -N / 2 : 0,
         x1: P.per ? (3 * N) / 2 - 1 : N - 1,
         y0: Math.min(-0.5, lo * 1.3),
@@ -3621,6 +4025,7 @@ if (!window.CAPF)
           dots: true,
         });
         G.plot($("#pcP"), {
+          yl: "phase (radians)",
           x0: 0,
           x1: 0.5,
           y0: -3.6,
@@ -3645,8 +4050,10 @@ if (!window.CAPF)
             { d: dRound + N / 2, t: "π" },
             { d: dRound - N / 2, t: "π" },
           ];
+          const lockMax = (1.12 * PI * N) / 2; // the locked axis range (as below)
           for (const L of lines) {
             const y5 = base + sg() * TAU * 0.5 * L.d;
+            if (P.lock && Math.abs(y5) > lockMax) continue; // locked: a line that leaves the plot before Fs/2 isn't drawn
             ymax = Math.max(ymax, Math.abs(y5));
             ser2.unshift({ ys: [base, y5], x0: 0, dx: 0.5, color: TK.prod, dash: [6, 5], w: 1.4 });
             notes.push({ x: 0.5, y: y5, t: `delay ${L.d}`, color: TK.prod, align: "right" });
@@ -3659,6 +4066,7 @@ if (!window.CAPF)
           for (let i = notes.length - 1; i >= 0; i--) if (Math.abs(notes[i].y) > ymax) notes.splice(i, 1);
         }
         G.plot($("#pcP"), {
+          yl: "phase (radians)",
           x0: 0,
           x1: 0.5,
           y0: -ymax,
@@ -3675,6 +4083,7 @@ if (!window.CAPF)
           ? "Phase of the DFT, wrapped into −π to π (radians)"
           : "Phase of the DFT, unwrapped (radians)";
       G.plot($("#pcM"), {
+        yl: "magnitude (normalised)",
         x0: 0,
         x1: 0.5,
         y0: 0,
@@ -3687,21 +4096,34 @@ if (!window.CAPF)
       // stats
       const y05 = isFinite(S.un[H]) ? S.un[H] : NaN;
       let st = stat(
-        P.shape === "asym" ? "Starts at sample" : "Centred on sample",
-        `${c} <small>of 0 to ${N - 1}</small>`,
+        P.shape === "asym" ? `Pulse starts at sample (0 to ${N - 1})` : `Pulse centred on sample (0 to ${N - 1})`,
+        `${c}`,
       );
-      st += stat(
-        P.mid ? "Delay from N/2, from the slope" : "Delay from the slope",
-        lin ? `${tl(dEst)} <small>samples</small>` : "—",
-      );
-      st += stat(
-        "Phase at Fs/2, unwrapped",
-        isFinite(y05) ? `${tl(y05)} <small>rad</small>` : "<small>undefined</small>",
-      );
+      // the position the phase slope gives, with the sum that checks it
+      const rel = P.mid ? c - N / 2 : c;
+      const same = Math.abs(rel - dRound) < 0.5;
+      if (P.mid)
+        st += stat(
+          `Pulse position relative to the middle sample (N/2 = ${N / 2}), from the phase slope`,
+          lin ? `${tl(dEst)} samples` : "—",
+          "",
+          lin ? `${c} − ${N / 2} = ${tl(rel)} samples` : "the phase is not a straight line",
+          lin && !same ? `the same position (the DFT is circular)` : "",
+        );
+      else
+        st += stat(
+          "Pulse position relative to sample 0, from the phase slope",
+          lin ? `${tl(dEst)} samples` : "—",
+          "",
+          lin ? `the pulse is centred on sample ${c}` : "the phase is not a straight line",
+          lin && !same ? `the same position (the DFT is circular)` : "",
+        );
+      st += stat("Phase at Fs/2, unwrapped (radians)", isFinite(y05) ? tl(y05) : "undefined");
       st += stat(
         "Linear phase?",
-        lin ? "Yes" : `No <small>bends ${tl(fit.rms)} rad from a line</small>`,
+        lin ? "Yes" : "No",
         lin ? "ok" : "warn",
+        lin ? "" : `bends ${tl(fit.rms)} radians from a straight line`,
       );
       $("#pStats").innerHTML = st;
 
@@ -3766,6 +4188,7 @@ if (!window.CAPF)
       const ideal = new Float64Array(N); // the pulse simply delayed by D
       for (let n = 0; n < N; n++) ideal[n] = x[(((n - F.D) % N) + N) % N];
       G.plot($("#fcT"), {
+        yl: "amplitude",
         x0: 0,
         x1: N - 1,
         y0: -0.6,
@@ -3789,6 +4212,7 @@ if (!window.CAPF)
       // locked: room for the largest D and E the sliders allow (80 each)
       const pm = P.lock ? 2 * PI * (80 * 0.5 + 80 * (4 / 3) * 0.125) * 1.05 : Math.max(...ps.map(Math.abs), 1) * 1.1;
       G.plot($("#fcP"), {
+        yl: "phase (radians)",
         x0: 0,
         x1: 0.5,
         y0: sg() > 0 ? -pm * 0.1 : -pm,
@@ -3797,6 +4221,7 @@ if (!window.CAPF)
         series: [{ ys: ps, x0: 0, dx: 0.0025, color: TK.prod, w: 2 }],
       });
       G.plot($("#fcG"), {
+        yl: "delay (samples)",
         x0: 0,
         x1: 0.5,
         y0: 0,
@@ -3826,6 +4251,7 @@ if (!window.CAPF)
         b.push(Math.cos(TAU * f * (i - d)));
       }
       G.plot($("#wcT"), {
+        yl: "amplitude",
         x0: 0,
         x1: n,
         y0: -1.4,
@@ -3841,6 +4267,7 @@ if (!window.CAPF)
       const pc = sg() * TAU * f * d;
       const ym = P.lock ? TAU * 0.5 * 4 * 1.1 : Math.max(1, Math.abs(TAU * 0.5 * d)) * 1.15; // locked: room for a 4-sample shift
       G.plot($("#wcP"), {
+        yl: "phase change (radians)",
         x0: 0,
         x1: 0.5,
         y0: -ym,
@@ -3850,11 +4277,11 @@ if (!window.CAPF)
         notes: [{ x: f, y: pc, t: `${tl(pc)} rad`, color: TK.sin, align: f > 0.35 ? "right" : "left", arrow: true }],
         vl: [{ x: f, color: TK.sin, dash: [3, 3] }],
       });
-      $("#wFo").textContent = `${tl(f)} (${f > 0 ? tl(1 / f) + " samples per cycle" : "DC"})`;
+      $("#wFo").textContent = `${ex(f)} (${f > 0 ? tl(1 / f) + " samples per cycle" : "DC"})`;
       $("#wDo").textContent = (d > 0 ? "+" : "") + d;
       const cyc = f * d;
       $("#wInfo").innerHTML =
-        `A shift of ${String(d).replace("-", "−")} sample${Math.abs(d) === 1 ? "" : "s"} at this frequency is ${tl(Math.abs(cyc))} of a cycle, so the phase changes by ${MM.shift(tl(f), d, sg() < 0)} = <b>${tl(pc)} rad (${tl((pc * 180) / PI)}°)</b>. ` +
+        `A shift of ${String(d).replace("-", "−")} sample${Math.abs(d) === 1 ? "" : "s"} at this frequency is ${ex(Math.abs(cyc))} of a cycle, so the phase changes by ${MM.shift(ex(f), d, sg() < 0)} = <b>${tl(pc)} rad (${tl((pc * 180) / PI)}°)</b>. ` +
         (f === 0.5
           ? `At half the sampling rate a one-sample shift is half a cycle, π radians or 180° (slide 74b). `
           : f <= 1 / 16
@@ -3957,21 +4384,13 @@ if (!window.CAPF)
       W.d = +e.target.value;
       schedule();
     });
-    const go = (id) =>
-      setTimeout(() => {
-        try {
-          $(id).scrollIntoView({ behavior: window.RM() ? "auto" : "smooth", block: "start" });
-        } catch (e) {}
-      }, 60);
     // the guided steps: 1–2 set the filter panel, 3–7 the pulse, 8 the "why" panel
     const ST = {
       1: () => {
         Object.assign(F, { type: "lin", D: 30, E: 0 });
-        go("#pFilt");
       },
       2: () => {
         Object.assign(F, { type: "curve", D: 30, E: 50 });
-        go("#pFilt");
       },
       3: () =>
         Object.assign(P, { shape: "smooth", w: 4, N: 512, c: 128, mid: true, view: "unwrap", eq: false, per: false }),
@@ -3985,7 +4404,6 @@ if (!window.CAPF)
         Object.assign(P, { shape: "asym", w: 6, N: 128, c: 20, mid: false, view: "unwrap", eq: false, per: false }),
       8: () => {
         Object.assign(W, { f: 1 / 32, d: 1 });
-        go("#pWhy");
       },
     };
     document.querySelectorAll("#pSteps button").forEach(
@@ -3994,11 +4412,13 @@ if (!window.CAPF)
           const n = +b.dataset.s;
           ST[n]();
           set({ step: n }, true);
+          // the page follows the steps: the filter (1 and 2), the pulse (3 to 7), why (8)
+          window.SPLAYOUT.go(n <= 2 ? "#pFiltG" : n <= 7 ? "#pPulseG" : "#pWhyG", null);
         }),
     );
     $("#big").addEventListener("change", () => schedule());
     const ro = new ResizeObserver(() => schedule());
-    ["#pcT", "#pcP", "#fcT", "#wcT"].forEach((s) => ro.observe($(s)));
+    document.querySelectorAll("#v4 canvas").forEach((c) => ro.observe(c));
     if (window.matchMedia) {
       const mq = window.matchMedia("(prefers-color-scheme: dark)");
       mq.addEventListener && mq.addEventListener("change", () => schedule());
@@ -4321,7 +4741,7 @@ if (!window.CAPF)
       const fz = big() ? 15 : 11;
       const ml = big() ? 64 : 56;
       const mr = 12;
-      const mt = 12;
+      const mt = P.yl ? fz + 9 : 12; // room above the plot for the y axis title
       const mb = big() ? 36 : 30;
       const pw = w - ml - mr;
       const ph = h - mt - mb;
@@ -4361,11 +4781,7 @@ if (!window.CAPF)
       c.textAlign = "right";
       c.textBaseline = "bottom";
       c.fillText(P.xl || "", ml + pw, h - 1);
-      if (P.yl) {
-        c.textAlign = "left";
-        c.textBaseline = "top";
-        c.fillText(P.yl, ml + 4, mt + 2);
-      }
+      G.yTitle(c, P.yl, 4, mt, fz, TK.ink, "left");
       c.save();
       c.beginPath();
       c.rect(ml, mt, pw, ph);
@@ -4480,14 +4896,19 @@ if (!window.CAPF)
       const c = M.c;
       const x = M.X(f);
       const y = Math.max(M.mt, Math.min(M.mt + M.ph, M.Y(ys[kb])));
-      const l1 = `${f.toFixed(2)} Hz (${Math.round(f * 60)} per minute)`;
-      let l2 = `amplitude ${a < 0.01 ? a.toExponential(1) : a.toFixed(3)} ${UNIT[W.sens]} · ${(20 * Math.log10(a / R.amax)).toFixed(1).replace("-", "−")} dB re largest`;
+      // one value per line, each with its label
+      const L = [
+        `Frequency ${f.toFixed(2)} Hz`,
+        `Per minute ${Math.round(f * 60)}`,
+        `Amplitude ${a < 0.01 ? a.toExponential(1) : a.toFixed(3)} ${UNIT[W.sens]}`,
+        `Level ${(20 * Math.log10(a / R.amax)).toFixed(1).replace("-", "−")} dB relative to the largest peak`,
+      ];
       if (isFinite(R.fp)) {
         // a multiple (in halves) of the strongest low peak
         const r = f / R.fp;
         const m = Math.round(r * 2) / 2;
         if (Math.abs(r - m) < 0.04 && m > 0 && Math.abs(r - 1) > 0.04)
-          l2 += ` · ${m === 0.5 ? "½" : m}× ${R.fp.toFixed(2)} Hz`;
+          L.push(`Multiple of the strongest peak ${m === 0.5 ? "½" : m} × ${R.fp.toFixed(2)} Hz`);
       }
       c.save();
       c.fillStyle = TK.sin;
@@ -4498,11 +4919,10 @@ if (!window.CAPF)
       c.fill();
       c.stroke();
       const fz = M.fz;
+      const lh = fz + 5;
       c.font = `600 ${fz}px ${TK.mono}`;
-      const w1 = c.measureText(l1).width;
-      c.font = `${fz}px ${TK.mono}`;
-      const tw = Math.max(w1, c.measureText(l2).width) + 14;
-      const th = fz * 2 + 14;
+      const tw = Math.max(...L.map((l) => c.measureText(l).width)) + 14;
+      const th = L.length * lh + 10;
       let bx = x + 10;
       let by = Math.max(M.mt + 2, Math.min(M.mt + M.ph - th - 2, y - th - 6));
       if (bx + tw > M.ml + M.pw) bx = x - 10 - tw;
@@ -4518,18 +4938,32 @@ if (!window.CAPF)
       c.textAlign = "left";
       c.textBaseline = "top";
       c.fillStyle = TK.ink;
-      c.font = `600 ${fz}px ${TK.mono}`;
-      c.fillText(l1, bx + 7, by + 5);
-      c.fillStyle = TK.muted;
-      c.font = `${fz}px ${TK.mono}`;
-      c.fillText(l2, bx + 7, by + fz + 9);
+      L.forEach((l, i) => c.fillText(l, bx + 7, by + 5 + i * lh));
       c.restore();
     }
 
     /* ---------- DRAW ---------- */
     const nf = (v, d = 2) => String(+v.toFixed(d)).replace("-", "−");
-    function stat(k, v, cls) {
-      return `<div class="stat ${cls || ""}"><div class="k">${k}</div><div class="v">${v}</div></div>`;
+    // A reading: its label, the value, and (v2) a second line at full size explaining it.
+    function stat(k, v, cls, v2) {
+      return `<div class="stat ${cls || ""}"><div class="k">${k}</div><div class="v">${v}</div>${v2 ? `<div class="v2">${v2}</div>` : ""}</div>`;
+    }
+    // The spectrum's y axis for the current settings: the largest peak over a dozen segment
+    // positions, so the axis stays put while the segment slides along the recording.
+    const YL = {};
+    function yLock(fmax) {
+      const key = [REC.name, W.sens, W.comp, W.mean, W.len, W.win, fmax].join();
+      if (YL[key] != null) return YL[key];
+      const keep = W.st;
+      let m = 0;
+      const n = W.len ? 12 : 1;
+      for (let j = 0; j < n; j++) {
+        W.st = n > 1 ? ((REC.n / REC.fs) * j) / (n - 1) : 0; // analyse() keeps the start in range
+        const R = analyse();
+        for (let k = W.mean ? 1 : 0; k <= Math.min(R.H, Math.ceil(fmax / R.df)); k++) m = Math.max(m, R.A[k]);
+      }
+      W.st = keep;
+      return (YL[key] = m || 1);
     }
     // Controls follow the state (a sensor missing from the file is disabled).
     function sync() {
@@ -4560,9 +4994,9 @@ if (!window.CAPF)
       $("#wSto").textContent = `${nf(W.st, 1)} s`;
       const cname =
         W.comp === "m"
-          ? `size of the ${W.sens === "a" ? "acceleration" : "rotation"}`
+          ? `magnitude of the ${W.sens === "a" ? "acceleration" : "rotation rate"}`
           : `${W.comp === "0" ? "x" : W.comp === "1" ? "y" : "z"} axis`;
-      $("#wOT").textContent = `The whole recording: ${SNAME[W.sens].toLowerCase()}, ${cname} (${u})`;
+      $("#wOT").textContent = `The whole recording: ${cname} (${u})`;
 
       // overview, with the segment shaded
       let lo = Infinity;
@@ -4573,6 +5007,7 @@ if (!window.CAPF)
       }
       const pad = (hi - lo || 1) * 0.06;
       plot($("#cWO"), {
+        yl: `${W.sens === "a" ? "acceleration" : "rotation rate"} (${u})`,
         x0: 0,
         x1: R.dur,
         y0: lo - pad,
@@ -4584,11 +5019,16 @@ if (!window.CAPF)
 
       // segment, with the window's shape (scaled to the signal) dashed
       $("#wTT").textContent =
-        `The segment: ${nf(T, T < 10 ? 2 : 1)} s from ${nf(R.i0 / fs, 1)} s${W.mean ? `, average (${nf(R.mean, 2)} ${u}) removed` : ""}`;
-      let sm = 0;
-      for (const v of R.seg) sm = Math.max(sm, Math.abs(v));
-      const s0 = W.mean ? -sm * 1.1 : Math.min(0, ...R.seg) - sm * 0.05;
-      const s1 = W.mean ? sm * 1.1 : sm * 1.08;
+        `The segment: ${nf(T, T < 10 ? 2 : 1)} s from ${nf(R.i0 / fs, 1)} s${W.mean ? `, average ${nf(R.mean, 2)} ${u} removed` : ""}`;
+      // the same fixed range as the whole recording (shifted by its average when that is removed)
+      let rm = 0;
+      if (W.mean) {
+        for (const v of R.x) rm += v;
+        rm /= R.x.length;
+      }
+      const s0 = lo - rm - pad;
+      const s1 = hi - rm + pad;
+      const sm = Math.max(Math.abs(s0), Math.abs(s1)) / 1.1; // the window's height, for its dashed shape
       const wser =
         W.win === "rect"
           ? []
@@ -4603,6 +5043,7 @@ if (!window.CAPF)
               },
             ];
       plot($("#cWT"), {
+        yl: `${W.sens === "a" ? "acceleration" : "rotation rate"} (${u})`,
         x0: R.i0 / fs,
         x1: (R.i0 + R.L) / fs,
         y0: s0,
@@ -4614,9 +5055,7 @@ if (!window.CAPF)
       // spectrum, with the strongest low peak's multiples marked
       const fmax = W.fmax ? Math.min(W.fmax, fs / 2) : fs / 2;
       const ys = W.db ? Array.from(R.A, (a) => 20 * Math.log10(Math.max(a, 1e-9) / R.amax)) : R.A;
-      let ymax = 0;
-      for (let k = 1; k <= Math.min(R.H, Math.ceil(fmax / R.df)); k++) ymax = Math.max(ymax, R.A[k]);
-      if (!W.mean && fmax > 0) ymax = Math.max(ymax, R.A[0]);
+      const ymax = yLock(fmax);
       const vl = [];
       if (W.mark && isFinite(R.fp))
         for (let k = 1; k * R.fp <= fmax; k++) vl.push({ x: k * R.fp, color: TK.sin, label: k === 1 ? "f" : k + "f" });
@@ -4624,9 +5063,9 @@ if (!window.CAPF)
         x0: 0,
         x1: fmax,
         y0: W.db ? -80 : 0,
-        y1: W.db ? 5 : (ymax || 1) * 1.12,
+        y1: W.db ? 5 : ymax * 1.12,
         xl: "frequency (Hz)",
-        yl: W.db ? "dB re largest" : u,
+        yl: W.db ? "level (dB relative to the largest peak)" : `magnitude (${u})`,
         series: [{ ys, x0: 0, dx: R.df, color: col, w: 1.6 }],
         vl,
       });
@@ -4635,12 +5074,23 @@ if (!window.CAPF)
 
       // stats
       const pm = isFinite(R.fp) ? Math.round(R.fp * 60) : NaN;
+      // steps per minute: a strongest peak above 1.3 Hz is one per step, below it one per stride (two steps)
+      let steps = "—";
+      let how = "";
+      if (isFinite(R.fp)) {
+        const perStep = R.fp > 1.3;
+        steps = String(Math.round(R.fp * (perStep ? 60 : 120)));
+        how = perStep
+          ? `= ${nf(R.fp, 2)} Hz × 60 (one peak per step)`
+          : `= 2 × ${nf(R.fp, 2)} Hz × 60 (one peak per stride, 2 steps)`;
+      }
       $("#wStats").innerHTML =
-        stat("Sampling rate", `${nf(fs, 1)} Hz`) +
-        stat("Segment length T", `${nf(T, T < 10 ? 2 : 1)} s <small>${R.L} samples</small>`) +
-        stat("Resolution 1/T", `${nf(1 / T, 3)} Hz`) +
-        stat("Strongest peak, 0.5–4 Hz", isFinite(R.fp) ? `${nf(R.fp, 2)} Hz <small>${pm} per minute</small>` : "—") +
-        stat("Nyquist Fs/2", `${nf(fs / 2, 1)} Hz`);
+        stat("Sampling rate, Fs", `${nf(fs, 1)} Hz`) +
+        stat("Segment length, T", `${nf(T, T < 10 ? 2 : 1)} s`, "", `= ${R.L} samples`) +
+        stat("Frequency resolution, 1/T", `${nf(1 / T, 3)} Hz`) +
+        stat("Strongest peak, 0.5 to 4 Hz", isFinite(R.fp) ? `${nf(R.fp, 2)} Hz` : "—") +
+        stat("Steps per minute", steps, "", how) +
+        stat("Nyquist frequency, Fs/2", `${nf(fs / 2, 1)} Hz`);
 
       // explanation: step or stride, from whether there is a peak at half or double the strongest one
       let t = "";
@@ -4834,6 +5284,83 @@ if (!window.CAPF)
   })();
 
   /* ==========================================================================
+     LAYOUT · the tab fills the screen below the tabs (laptop and iPad landscape)
+     The controls and the graphs scroll on their own; each .fit group is one
+     screen tall under the readings strip (see SCREEN LAYOUT in the CSS).
+     go() brings a lecture step's graphs and controls into view.
+     ======================================================================== */
+  (function () {
+    const $ = (s) => document.querySelector(s);
+    const wide = () => window.innerWidth >= 901;
+    const view = () => document.querySelector(".view:not([hidden])");
+    // Sets the visible tab's height (--viewH) and the height of one screen under its strip (--fitH).
+    function fitLayout() {
+      const v = view();
+      if (!v) return;
+      if (!wide()) {
+        v.style.removeProperty("--viewH");
+        v.style.removeProperty("--fitH");
+        return;
+      }
+      const top = v.getBoundingClientRect().top + window.scrollY;
+      const h = Math.max(420, Math.floor(window.innerHeight - top - 10));
+      v.style.setProperty("--viewH", h + "px");
+      const plots = v.querySelector(".plots");
+      const strip = plots.querySelector(":scope > .stats");
+      const used = strip ? strip.offsetHeight + 14 : 0; // the strip, and the gap below it
+      v.style.setProperty("--fitH", Math.max(360, h - used - 14) + "px");
+    }
+    // Scrolls the box so that el sits just under its sticky strip (or, with nearest, only as far as needed).
+    function reveal(box, el, nearest) {
+      const strip = box.querySelector(":scope > .stats");
+      const pad = strip && getComputedStyle(strip).position === "sticky" ? strip.offsetHeight + 14 : 0;
+      const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - pad;
+      const bottom = top + pad + el.offsetHeight;
+      let y = top;
+      if (nearest) {
+        if (top >= box.scrollTop && bottom <= box.scrollTop + box.clientHeight) return;
+        y = top < box.scrollTop ? top : Math.min(top, bottom - box.clientHeight);
+      }
+      box.scrollTo({ top: Math.max(0, y), behavior: window.RM() ? "auto" : "smooth" });
+    }
+    // A lecture step: its graphs (group) to the top of the graphs column, its controls (ctl) into
+    // view in the controls column. Each is a selector or an element.
+    const el = (x) => (typeof x === "string" ? $(x) : x);
+    // It waits for the redraw the step starts, as that can change the heights above.
+    function go(group, ctl) {
+      setTimeout(() => goNow(group, ctl), 80);
+    }
+    function goNow(group, ctl) {
+      const g = group && el(group);
+      if (!g) return;
+      const v = g.closest(".view");
+      if (wide()) {
+        reveal(v.querySelector(".plots"), g, false);
+        const c = ctl && el(ctl);
+        if (c) reveal(v.querySelector(".ctl"), c, true);
+      } else {
+        try {
+          g.scrollIntoView({ behavior: window.RM() ? "auto" : "smooth", block: "start" });
+        } catch (e) {}
+      }
+    }
+    let pend = 0;
+    const later = () => {
+      if (pend) return;
+      pend = requestAnimationFrame(() => {
+        pend = 0;
+        fitLayout();
+      });
+    };
+    window.addEventListener("resize", later);
+    $("#big").addEventListener("change", later);
+    // the strip's height changes with what it shows
+    const ro = new ResizeObserver(later);
+    document.querySelectorAll(".plots > .stats").forEach((s) => ro.observe(s));
+    window.SPLAYOUT = { fit: fitLayout, go };
+  })();
+
+  /* ==========================================================================
      TABS · each tab's own redraw runs when it is shown (hidden tabs don't draw)
      ======================================================================== */
   (function () {
@@ -4850,6 +5377,7 @@ if (!window.CAPF)
       try {
         history.replaceState(null, "", "#tab" + v);
       } catch (e) {}
+      window.SPLAYOUT.fit();
       ({ 1: window.FANLAB, 2: window.INSTLAB, 3: window.RESLAB, 4: window.PHLAB, 5: window.WALKLAB })[v].redraw();
     }
     tabs.forEach((b) => (b.onclick = () => show(b.dataset.v)));
@@ -5194,33 +5722,29 @@ if (!window.CAPF)
       if (!t.hidden) t.innerHTML = table(cv, P);
     }
   }
-  /* the harmonic fingerprint is drawn by hand, so it reports its own numbers */
+  /* the harmonic fingerprints are drawn by hand, so they report their own numbers (one chart per recording) */
   let BARS = null;
   function updBars() {
     if (!BARS) return;
-    const ok = BARS.filter(Boolean);
-    const d = document.getElementById("cH-desc");
-    const t = document.getElementById("cH-tbl");
-    if (!ok.length) return;
     const fmt = (v) => (v == null ? "—" : sig(v));
-    if (d)
-      d.textContent =
-        `Harmonic fingerprint: each harmonic's size relative to the fundamental, harmonics 1 to 10. ` +
-        ok
-          .map(
-            (a) =>
-              `${a.name}: ${a.rel
-                .slice(1, 6)
-                .map((v, i) => `harmonic ${i + 2} ${fmt(v)}`)
-                .join(", ")}`,
-          )
-          .join(". ") +
-        ".";
-    if (t) {
-      t.hidden = !showT();
-      if (!t.hidden)
-        t.innerHTML = `<table class="a11yt"><caption>Harmonic size ÷ fundamental</caption><thead><tr><th scope="col">Harmonic</th>${ok.map((a) => `<th scope="col">${a.name}</th>`).join("")}</tr></thead><tbody>${[...Array(10).keys()].map((h) => `<tr><td>${h + 1}</td>${ok.map((a) => `<td>${fmt(a.rel[h])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
-    }
+    BARS.forEach((a, i) => {
+      const d = document.getElementById("cH" + i + "-desc");
+      const t = document.getElementById("cH" + i + "-tbl");
+      if (!a) return;
+      if (d)
+        d.textContent =
+          `${a.name}: harmonic amplitude divided by the fundamental's amplitude, harmonics 1 to 10. ` +
+          a.rel
+            .slice(1, 6)
+            .map((v, j) => `harmonic ${j + 2} ${fmt(v)}`)
+            .join(", ") +
+          ".";
+      if (t) {
+        t.hidden = !showT();
+        if (!t.hidden)
+          t.innerHTML = `<table class="a11yt"><caption>${a.name}: harmonic amplitude divided by the fundamental's amplitude</caption><thead><tr><th scope="col">Harmonic</th><th scope="col">Amplitude divided by the fundamental's</th></tr></thead><tbody>${[...Array(10).keys()].map((h) => `<tr><td>${h + 1}</td><td>${fmt(a.rel[h])}</td></tr>`).join("")}</tbody></table>`;
+      }
+    });
   }
   window.__BARS = (A) => {
     BARS = A;
@@ -5302,6 +5826,7 @@ if (!window.CAPF)
 
 
 <script id="sliderFocus">
+/* SHARED: this block is the same in every DSP lab page. Change it in all of them, or none. */
 /* SHARED: this block is the same in every DSP lab page. Change it in all of them, or none. */
 /* Safari on a Mac does not focus a slider when it is clicked, so the arrow keys did nothing.
    1) focus the slider once the click is over (Safari clears focus on mousedown, so earlier is too soon);
