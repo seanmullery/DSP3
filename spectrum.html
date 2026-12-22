@@ -985,11 +985,11 @@ body.big .home-btn {
       <div class="titles"><h1>Spectrum <span>Lab</span></h1><div class="author">Dr. Seán Mullery</div></div>
     </div>
     <a class="home-btn" href="index.html" aria-label="Home: all DSP labs"><span aria-hidden="true">⌂</span> Home</a>
-    <div class="sub" id="sub1">Digital Signal Processing 302 · Lecture 1: Frequency Spectrum. Finding a fan's vibration signature with the DFT, a window and averaging.</div>
-    <div class="sub" id="sub2" hidden>Digital Signal Processing 302 · Lecture 1: Frequency Spectrum. Why the same note sounds different on a guitar and a trumpet: harmonics, found with the DFT.</div>
-    <div class="sub" id="sub3" hidden>Digital Signal Processing 302 · Lecture 1: Frequency Spectrum. What limits frequency resolution, and what a window trades for it.</div>
-    <div class="sub" id="sub4" hidden>Digital Signal Processing 302 · Lecture 1: Frequency Response. Phase linearity: a shift in time is a slope in phase.</div>
-    <div class="sub" id="sub5" hidden>Digital Signal Processing 302 · Lecture 1: Frequency Spectrum. Finding the rhythm of walking in phone sensor data: steps, strides and their harmonics.</div>
+    <div class="sub" id="sub1">Digital Signal Processing 302 · Lecture 1: Frequency Spectrum and Response. Finding a fan's vibration signature with the DFT, a window and averaging.</div>
+    <div class="sub" id="sub2" hidden>Digital Signal Processing 302 · Lecture 1: Frequency Spectrum and Response. Why the same note sounds different on a guitar and a trumpet: harmonics, found with the DFT.</div>
+    <div class="sub" id="sub3" hidden>Digital Signal Processing 302 · Lecture 1: Frequency Spectrum and Response. What limits frequency resolution, and what a window trades for it.</div>
+    <div class="sub" id="sub4" hidden>Digital Signal Processing 302 · Lecture 1: Frequency Spectrum and Response. Phase linearity: a shift in time is a slope in phase.</div>
+    <div class="sub" id="sub5" hidden>Digital Signal Processing 302 · Lecture 1: Frequency Spectrum and Response. Finding the rhythm of walking in phone sensor data: steps, strides and their harmonics.</div>
   </header>
   <div class="tabs"><div class="seg big" id="tabs"><button data-v="1" aria-pressed="true">Fan vibration</button><button data-v="2" aria-pressed="false">Musical instruments</button><button data-v="5" aria-pressed="false">Walking</button><button data-v="3" aria-pressed="false">Resolution and windows</button><button data-v="4" aria-pressed="false">Phase linearity</button></div>
     <div class="opts"><label class="chk"><input type="checkbox" id="big"> Large text for the projector</label></div></div>
@@ -1050,7 +1050,7 @@ body.big .home-btn {
         <label class="chk"><input type="checkbox" id="iDb"> Magnitude in dB</label>
       </div>
       <div class="group"><h2>The recordings</h2>
-        <p class="hint" id="recHint">The same written note, C5, played by Mark on electric guitar and Michael on trumpet.</p>
+        <p class="hint" id="recHint">The note C, played by Mark on electric guitar (C4) and Michael on trumpet (C5, one octave higher).</p>
         <div class="slot"><div class="sname"><i style="background:var(--sin)"></i><b id="n0">Guitar</b><small id="m0"></small></div>
           <div class="presets"><button class="btn" id="p0">▶ Play</button><label class="btn file">Load a WAV…<input type="file" id="f0" accept=".wav,audio/*"></label></div></div>
         <div class="slot"><div class="sname"><i style="background:var(--sig)"></i><b id="n1">Trumpet</b><small id="m1"></small></div>
@@ -1202,7 +1202,7 @@ body.big .home-btn {
           <div class="graphs">
             <div class="subl"><b>Time domain</b> <span class="key"><i style="background:var(--sig)"></i>the waveform</span><span class="key" id="pKper"><i style="background:var(--soft)"></i>periodic copies</span><span class="key"><i class="d" style="border-color:var(--sin)"></i>centre</span></div>
             <canvas id="pcT" class="g07"></canvas>
-            <div class="subl"><b id="pFT">Phase of the DFT</b> <span class="key"><i style="background:var(--sig)"></i>DFT phase</span><span class="key" id="pKeq"><i class="d" style="border-color:var(--prod)"></i>other lines that fit (±2π or ±π at every bin)</span><span class="key"><i style="background:var(--band);height:10px"></i>no magnitude: phase undefined</span></div>
+            <div class="subl"><b id="pFT">Phase of the DFT</b> <span class="key"><i style="background:var(--sig)"></i>DFT phase</span><span class="key" id="pKeq"><i class="d" style="border-color:var(--prod)"></i>other lines that fit (±2π or ±π at every bin)</span></div>
             <canvas id="pcP" class="g2"></canvas>
             <div class="subl"><b>Magnitude</b> (unchanged by shifting)</div><canvas id="pcM" class="g05"></canvas>
           </div>
@@ -1260,7 +1260,7 @@ body.big .home-btn {
     </div>
   </section>
   <footer id="foot1">Dr. Seán Mullery · Atlantic Technological University. Simulated data: blade-pass vibration and its harmonics, white noise, 1/f noise, mains interference and an 8th-order anti-alias filter, in a 65,536-sample (about 6.8 minute) recording. Works offline once downloaded.</footer>
-  <footer id="foot2" hidden>Dr. Seán Mullery · Atlantic Technological University. Recordings: C5 on electric guitar and on trumpet, built into this page. You can load your own WAV files, which stay on your computer. Works offline once downloaded.</footer>
+  <footer id="foot2" hidden>Dr. Seán Mullery · Atlantic Technological University. Recordings: the note C on electric guitar (C4) and on trumpet (C5), built into this page. You can load your own WAV files, which stay on your computer. Works offline once downloaded.</footer>
   <footer id="foot3" hidden>Dr. Seán Mullery · Atlantic Technological University. Frequencies are given as a fraction of the sampling rate, as in Smith, chapter 9. The smooth curve (N → ∞) is what a DFT of unlimited length would show: the DTFT of the windowed samples, not the spectrum of the original signal. Works offline once downloaded.</footer>
   <footer id="foot4" hidden>Dr. Seán Mullery · Atlantic Technological University. Phase is computed from the DFT and unwrapped bin by bin. Shapes after Smith, chapter 10. Works offline once downloaded.</footer>
   <footer id="foot5" hidden>Dr. Seán Mullery · Atlantic Technological University. Recording made with phyphox (RWTH Aachen University) on a phone in a trouser pocket; only the sensor readings are built into this page. Files you load are read in your browser and never uploaded. Works offline once downloaded.</footer>
@@ -1888,7 +1888,7 @@ if (!window.CAPF)
       // explanation
       let t = "";
       if (sp.M === 1)
-        t += `<b>One segment:</b> the spectrum is a noisy mess. There is not enough information in ${N} points for a smooth curve, and a longer DFT only gives more, equally noisy points. `;
+        t += `<b>One segment:</b> the spectrum is a noisy mess. There is not enough information in ${N} points for a smooth curve, and a longer DFT gives more points, but the curve is just as ragged. `;
       else
         t += `<b>Averaging ${sp.M} segments</b> reduces the noise ripple by about ${MM.sqrt(sp.M)} ≈ ${f2(Math.sqrt(sp.M))}, without adding points to the spectrum. `;
       t += `The fan turns ${f2(fr)} times a second and each of its ${S.bl} blades passes the mounting once per turn, so the vibration repeats at ${f2(bpf)} Hz. It is not a pure sinusoid, so harmonics appear at ${f2(2 * bpf)} and ${f2(3 * bpf)} Hz. `;
@@ -4007,6 +4007,15 @@ if (!window.CAPF)
 
       // phase
       const fit = fitLine(S.un, N, S.slopeBin);
+      // The smooth pulse is symmetrical, so its phase is exactly a straight line. At high frequencies
+      // its magnitude is too small to calculate the phase from, so the line is continued to Fs/2.
+      if (P.shape === "smooth")
+        for (let k = 1; k <= H; k++)
+          if (!isFinite(S.un[k])) {
+            S.un[k] = S.un[0] + (fit.slope * k) / N;
+            S.ph[k] = wrap(S.un[k]);
+            S.ok[k] = true;
+          }
       const lin = P.shape !== "asym" && fit.rms < 0.02;
       const dEst = fit.slope / (TAU * sg()); // the delay the slope implies
       const dRound = Math.round(dEst);
@@ -4144,7 +4153,7 @@ if (!window.CAPF)
         if (cc === 0 && P.mid)
           t += `<b>Symmetric about the middle sample, N/2 = ${N / 2}.</b> Measured from there, the phase is <b>zero</b>. Because the DFT is circular, this pulse is also symmetric about sample 0, so its DFT is purely real. Measured from sample 0 it alternates in sign, which shows up as a phase of 0, π, 0, π… `;
         else if (cc === N / 2 && P.mid)
-          t += `<b>Symmetric about sample 0.</b> Sample 0 is joined to sample ${N - 1}, so the pulse is split across both ends. Measured from the middle sample, the delay is ${N / 2} or −${N / 2}: both lines fit, and so does zero, once the π ambiguity is allowed for (slides 71–72). `;
+          t += `<b>Symmetric about sample 0.</b> Sample 0 is joined to sample ${N - 1}, so the pulse is split across both ends. Measured from the middle sample, the delay is ${N / 2} or −${N / 2}: both lines fit, and so does zero, once the π ambiguity is allowed for (slides 69–70). `;
         else if (cc === 0)
           t += `<b>Symmetric about sample 0.</b> Sample 0 is joined to sample ${N - 1} (the DFT is circular), so the pulse is split across both ends. The DFT is purely real and the phase is <b>zero</b>. `;
         else if (cc === N / 2)
@@ -4157,7 +4166,7 @@ if (!window.CAPF)
           t += `For the rectangular pulse the magnitude passes through zero, and at each zero the phase jumps by π. Between the jumps it is still the same straight line, so this is still linear phase. `;
         t += `<b>Shift the waveform to the right and the line tilts further ${dir}; shift it left and it tilts ${dir === "up" ? "down" : "up"}</b>${sg() > 0 ? ". That is without the minus sign; with the standard sign (−sin) the directions reverse" : ""}. `;
         if (P.eq)
-          t += `<b>The dashed lines fit too.</b> At every bin k, a delay ${N} samples longer or shorter changes the phase by exactly 2πk, which wraps to the same angle. A delay N/2 longer or shorter changes it by πk, which is the same angle with the sign of the magnitude flipped. Slide 67's three lines are this ambiguity. `;
+          t += `<b>The dashed lines fit too.</b> At every bin k, a delay ${N} samples longer or shorter changes the phase by exactly 2πk, which wraps to the same angle. A delay N/2 longer or shorter changes it by πk, which is the same angle with the sign of the magnitude flipped. Slide 69's three lines are this ambiguity. `;
       }
       if (lastOk < H)
         t += `Above f ≈ ${tl(lastOk / N)} this pulse has essentially no energy, so its phase there is undefined (shaded). `;
@@ -4242,7 +4251,7 @@ if (!window.CAPF)
       $("#fInfo").innerHTML =
         F.type === "lin"
           ? `<b>Linear phase = the same delay for every frequency.</b> Every sinusoid in the pulse is delayed by ${F.D} samples, so they add back up into the same rectangular pulse, just later. Apart from small ripples where the edges fall between samples, the output lies on the dashed copy. The phase response is a straight line and the group delay is flat.`
-          : `<b>Non-linear phase = different delays for different frequencies.</b> The gain is still 1 everywhere, but the high frequencies arrive up to ${E} samples later than the low ones. They no longer add up to the rectangle: the edges smear out and ripples trail behind. The pulse is <b>no longer a rectangular pulse</b> (slide 62).`;
+          : `<b>Non-linear phase = different delays for different frequencies.</b> The gain is still 1 everywhere, but the high frequencies arrive up to ${E} samples later than the low ones. They no longer add up to the rectangle: the edges smear out and ripples trail behind. The pulse is <b>no longer a rectangular pulse</b> (slide 63).`;
     }
 
     /* ---------- why: a shift of d samples is a phase change of 2π·f·d ---------- */
@@ -4289,9 +4298,9 @@ if (!window.CAPF)
       $("#wInfo").innerHTML =
         `A shift of ${String(d).replace("-", "−")} sample${Math.abs(d) === 1 ? "" : "s"} at this frequency is ${ex(Math.abs(cyc))} of a cycle, so the phase changes by ${MM.shift(ex(f), d, sg() < 0)} = <b>${tl(pc)} rad (${tl((pc * 180) / PI)}°)</b>. ` +
         (f === 0.5
-          ? `At half the sampling rate a one-sample shift is half a cycle, π radians or 180° (slide 74b). `
+          ? `At half the sampling rate a one-sample shift is half a cycle, π radians or 180° (slide 60). `
           : f <= 1 / 16
-            ? `At a low frequency a one-sample shift is only a small fraction of a cycle (slide 74a). `
+            ? `At a low frequency a one-sample shift is only a small fraction of a cycle (slide 60). `
             : "") +
         `The phase change is <b>proportional to frequency</b>, so a shift of the whole waveform gives a straight line through zero whose slope is set by the shift.`;
     }
@@ -5387,8 +5396,75 @@ if (!window.CAPF)
       ({ 1: window.FANLAB, 2: window.INSTLAB, 3: window.RESLAB, 4: window.PHLAB, 5: window.WALKLAB })[v].redraw();
     }
     tabs.forEach((b) => (b.onclick = () => show(b.dataset.v)));
+    // Links from the lecture slides: spectrum.html#name opens a tab with the settings of one figure.
+    // Each entry: the tab, then the controls to operate, in order. A selector alone is clicked;
+    // [selector, value] sets a slider, list or checkbox; { show } scrolls to something.
+    const LINKS = {
+      "fan-data": ["1", '#tSeg [data-t="raw"]'],
+      "fan-hamming-window": ["1", '#tSeg [data-t="win"]'],
+      "fan-windowed": ["1", '#tSeg [data-t="both"]'],
+      "fan-one-segment": ["1", ["#M", 1], ["#lab", false]],
+      "fan-longer-dft": ["1", ["#N", 2048], ["#M", 1], ["#lab", false]],
+      "fan-average": ["1", ["#lab", false]],
+      "fan-labelled": ["1"],
+      "fan-no-filter": ["1", ["#aa", false]],
+      "fan-faults": ["1", ["#N", 1024], ["#M", 64], ["#fU", true], ["#fB", true]],
+      "music-one-second": ["2", '#steps [data-s="1"]'],
+      "music-zoom": ["2", '#steps [data-s="2"]'],
+      "music-full-dft": ["2", '#steps [data-s="3"]'],
+      "music-harmonics": ["2", '#steps [data-s="4"]'],
+      "music-tuning": ["2", '#steps [data-s="5"]'],
+      "tones-128": ["3", '#rSteps [data-s="1"]'],
+      "tones-512": ["3", '#rSteps [data-s="2"]'],
+      "tones-padded": ["3", '#rSteps [data-s="3"]'],
+      "tones-too-short": ["3", '#rSteps [data-s="4"]'],
+      "between-basis": ["3", '#rSteps [data-s="5"]'],
+      "between-basis-hamming": ["3", '#rSteps [data-s="6"]'],
+      "truncation": ["3", '#rSteps [data-s="7"]'],
+      "window-rectangular": ["3", '#rSteps [data-s="8"]', ["#rL", 256], ["#rN", 256], '#rWin [data-v="rect"]'],
+      "window-hamming": ["3", '#rSteps [data-s="8"]', ["#rL", 256], ["#rN", 256], '#rWin [data-v="hamming"]'],
+      "window-blackman": ["3", '#rSteps [data-s="8"]', ["#rL", 256], ["#rN", 256], '#rWin [data-v="blackman"]'],
+      "window-flat-top": ["3", '#rSteps [data-s="8"]', ["#rL", 256], ["#rN", 256], '#rWin [data-v="flattop"]'],
+      "window-table": ["3", { show: "#rTab" }],
+      "weak-tone-rectangular": ["3", '#rSteps [data-s="9"]'],
+      "weak-tone-blackman": ["3", '#rSteps [data-s="9"]', '#rWin [data-v="blackman"]'],
+      "many-samples": ["3", '#rSteps [data-s="8"]', ["#rDb", false], ["#rN", 1024]],
+      "few-samples": ["3", '#rSteps [data-s="8"]', ["#rDb", false]],
+      "tails-between": ["3", '#rSteps [data-s="8"]', ["#rDb", false], "#rHalf"],
+      "tails-on": ["3", '#rSteps [data-s="8"]', ["#rDb", false], "#rHalf", "#rOn"],
+      "amplitude-rectangular": ["3", '#rSteps [data-s="10"]', '#rWin [data-v="rect"]'],
+      "amplitude-flat-top": ["3", '#rSteps [data-s="10"]'],
+      "shift-low-frequency": ["4", '#pSteps [data-s="8"]'],
+      "shift-high-frequency": ["4", '#pSteps [data-s="8"]', ["#wF", 0.5]],
+      "filter-linear": ["4", '#pSteps [data-s="1"]'],
+      "filter-non-linear": ["4", '#pSteps [data-s="2"]'],
+      "pulse-128": ["4", '#pSteps [data-s="3"]'],
+      "pulse-256": ["4", '#pSteps [data-s="4"]'],
+      "pulse-448": ["4", '#pSteps [data-s="5"]'],
+      "pulse-256-copies": ["4", '#pSteps [data-s="4"]', ["#pPer", true]],
+      "pulse-0": ["4", '#pSteps [data-s="6"]'],
+      "pulse-symmetrical": ["4", '#pSteps [data-s="7"]', ["#pLock", false], ["#pC", 0], '#pShape [data-v="smooth"]'],
+      "pulse-not-symmetrical": ["4", '#pSteps [data-s="7"]', ["#pLock", false], ["#pC", 0]],
+    };
+    function operate(a) {
+      if (a.show) return window.SPLAYOUT.go(a.show, null);
+      const el = $(typeof a === "string" ? a : a[0]);
+      if (typeof a === "string") return el.click();
+      if (el.type === "checkbox") el.checked = a[1];
+      else el.value = String(a[1]);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    }
     const m = location.hash.match(/^#tab([1-5])$/);
-    show(m ? m[1] : "1");
+    const name = location.hash.slice(1);
+    const link = Object.hasOwn(LINKS, name) ? LINKS[name] : null;
+    // show() puts #tabN in the address, so a refresh returns this tab to its starting settings
+    show(link ? link[0] : m ? m[1] : "1");
+    if (link) window.addEventListener("DOMContentLoaded", () => link.slice(1).forEach(operate));
+    // a slide link followed while the page is already open: start again from that link
+    window.addEventListener("hashchange", () => {
+      if (Object.hasOwn(LINKS, location.hash.slice(1))) location.reload();
+    });
   })();
 
   /* ==========================================================================
