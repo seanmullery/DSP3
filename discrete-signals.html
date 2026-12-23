@@ -1212,7 +1212,7 @@ body.big .home-btn {
   <section class="view" id="v3" hidden>
     <div class="card ctl">
       <div class="group"><h2>Examples from the notes</h2>
-        <div class="steps" id="cPre"><button class="btn" data-p="s12">Slides 12–15: 3e<sup>−2t</sup>, 10 Hz, delay 0.3 s</button><button class="btn" data-p="s2">Slide 2: 5 sin(3t)</button><button class="btn" data-p="s3">Slide 3: 3e<sup>−2t</sup> sin(3t)</button></div>
+        <div class="steps" id="cPre"><button class="btn" data-p="s12">Slides 14–17: 3e<sup>−2t</sup>, 10 Hz, delay 0.3 s</button><button class="btn" data-p="s2">Slide 2: 5 sin(3t)</button><button class="btn" data-p="s3">Slide 3: 3e<sup>−2t</sup> sin(3t)</button></div>
       </div>
       <div class="group"><h2>The continuous signal</h2>
         <div class="seg" id="cType"><button data-v="exp">A e<sup>−at</sup></button><button data-v="sin">A sin(ωt)</button><button data-v="dsin">A e<sup>−at</sup> sin(ωt)</button></div>
@@ -1247,12 +1247,12 @@ body.big .home-btn {
   <section class="view" id="v4" hidden>
     <div class="card ctl">
       <div class="group"><h2>The system</h2>
-        <div class="seg" id="dStruct"><button data-v="ff">Slide 16: delayed input</button><button data-v="fb">Feedback: delayed output</button></div>
+        <div class="seg" id="dStruct"><button data-v="ff">Slide 18: delayed input</button><button data-v="fb">Feedback: delayed output</button></div>
         <div class="field"><label class="lbl nc" for="dG">Amplifier gain <output id="dGo"></output></label><input type="range" id="dG" min="-3" max="3" step="0.25"></div>
       </div>
       <div class="group"><h2>The input x[n]</h2>
         <div class="field"><label class="lbl nc" for="dIn">Samples, separated by commas</label><input type="text" id="dIn" class="txt"></div>
-        <div class="presets"><button class="btn" data-in="1, 4, 3, 0, 2.5">Slide 16</button><button class="btn" data-in="1">Unit sample δ[n]</button><button class="btn" data-in="1, 1, 1, 1, 1, 1">Unit step (6 samples)</button></div>
+        <div class="presets"><button class="btn" data-in="1, 4, 3, 0, 2.5">Slide 18</button><button class="btn" data-in="1">Unit sample δ[n]</button><button class="btn" data-in="1, 1, 1, 1, 1, 1">Unit step (6 samples)</button></div>
         <p class="hint warnt" id="dErr" hidden></p>
       </div>
       <div class="group"><h2>Step through</h2>
@@ -2226,7 +2226,9 @@ if (!window.CAPZ)
     if (tg) series.push({ ys: tg, color: TK.soft, alpha: 0.75, w: 9, r: big() ? 9 : 8 });
     series.push({ ys: mine, color: TK.sig, w: 3, labels: true });
     const marks = diff.map((n) => ({ n, y: mine[NS.indexOf(n)], color: TK.warn }));
-    const contU = B.terms.some((q) => q.on && q.t === "u") || (T && T.some((q) => q.t === "u"));
+    // a signal carries on for ever only if its steps do not cancel: their amplitudes must not add up to 0
+    const stepSum = (terms) => terms.reduce((s, q) => s + (q.t === "u" ? q.a : 0), 0);
+    const contU = stepSum(B.terms.filter((q) => q.on)) !== 0 || (T && stepSum(T) !== 0);
     stemPlot($("#cB"), { y0, y1, series, marks, cont: contU ? { color: TK.muted } : null });
     $("#bKt").hidden = !tg;
     $("#bKx").hidden = !diff.length;
@@ -2774,7 +2776,7 @@ if (!window.CAPZ)
     $("#dEq").innerHTML = ff
       ? `y[n] = x[n] ${D.g < 0 ? "−" : "+"} ${fmt(Math.abs(D.g))}x[n − 1]`
       : `y[n] = x[n] ${D.g < 0 ? "−" : "+"} ${fmt(Math.abs(D.g))}y[n − 1]`;
-    $("#dTT").textContent = ff ? "The block diagram (slide 16)" : "The block diagram with feedback";
+    $("#dTT").textContent = ff ? "The block diagram (slide 18)" : "The block diagram with feedback";
     $("#dInfo").innerHTML = ff
       ? `<b>Reading the diagram:</b> the input splits. One path goes straight to Σ; the other is held up by one sample in T and scaled by ${gs()}. So every output mixes the current input with the previous one: y[n] = x[n] ${D.g < 0 ? "−" : "+"} ${fmt(Math.abs(D.g))}x[n − 1]. When the input stops, T still holds the last sample, so one more output appears after it.`
       : `<b>Feedback:</b> now T delays the <i>output</i>, so each output is fed back into the next. A single input sample keeps coming round${Math.abs(D.g) < 1 ? `; with |gain| = ${fmt(Math.abs(D.g))} < 1 each lap shrinks it, so it dies away` : Math.abs(D.g) > 1 ? `; with |gain| = ${fmt(Math.abs(D.g))} > 1 each lap grows it, so the output runs away (unstable)` : `; with |gain| = 1 it never dies away`}. Try the unit sample δ[n].`;
@@ -3111,8 +3113,64 @@ if (!window.CAPZ)
     mq.addEventListener && mq.addEventListener("change", () => schedule());
   }
   buildTerms();
+  // Links from the lecture slides: discrete-signals.html#name opens a tab with the settings of one figure.
+  // Each entry: the tab, then what to do, in order. A selector alone is clicked; [selector, value] sets
+  // a slider or list; { terms } fills in the terms of tab 2; { finish } steps tab 4 to the end.
+  const LINKS = {
+    "unit-step": ["1", '#aType [data-v="u"]', ["#aK", 0]],
+    "unit-sample": ["1", '#aType [data-v="d"]', ["#aK", 0]],
+    "delay-2": ["1", '#aType [data-v="d"]', ["#aK", -2]],
+    "advance-2": ["1", '#aType [data-v="d"]', ["#aK", 2]],
+    "question-1": ["2", ["#bT", "s9"]],
+    "question-2": ["2", ["#bT", "s10"]],
+    "question-3": ["2", ["#bT", "s11"]],
+    "block-of-ones": [
+      "2",
+      ["#bT", "free"],
+      {
+        terms: [
+          { on: true, a: 1, t: "u", k: 0 },
+          { on: true, a: -1, t: "u", k: -3 },
+          { on: false, a: 1, t: "d", k: 0 },
+        ],
+      },
+    ],
+    "sine": ["3", '#cPre [data-p="s2"]', "#cAll"],
+    "decaying-sine": ["3", '#cPre [data-p="s3"]', "#cAll"],
+    "sampled-exponential": ["3", "#cAll"],
+    "delayed-exponential": ["3", '#cPre [data-p="s12"]', "#cAll", '#cShow [data-v="d"]'],
+    "sum-of-sequences": ["3", '#cPre [data-p="s12"]', "#cAll", '#cShow [data-v="s"]'],
+    "block-diagram": ["4"],
+    "block-diagram-finished": ["4", { finish: true }],
+  };
+  function operate(a) {
+    if (a.terms) {
+      B.terms = a.terms.map((q) => Object.assign({}, q));
+      buildTerms();
+      schedule();
+      return;
+    }
+    if (a.finish) {
+      D.p = steps().length;
+      schedule();
+      return;
+    }
+    const el = $(typeof a === "string" ? a : a[0]);
+    if (typeof a === "string") return el.click();
+    el.value = String(a[1]);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  }
   const m = location.hash.match(/^#tab([1-4])$/);
-  show(m ? m[1] : "1");
+  const name = location.hash.slice(1);
+  const link = Object.hasOwn(LINKS, name) ? LINKS[name] : null;
+  // show() puts #tabN in the address, so a refresh returns this tab to its starting settings
+  show(link ? link[0] : m ? m[1] : "1");
+  if (link) window.addEventListener("DOMContentLoaded", () => link.slice(1).forEach(operate));
+  // a slide link followed while the page is already open: start again from that link
+  window.addEventListener("hashchange", () => {
+    if (Object.hasOwn(LINKS, location.hash.slice(1))) location.reload();
+  });
 
   // scripting hook (recording and checks)
   window.DSLAB = {
